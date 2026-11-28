@@ -21,8 +21,9 @@ from sdload.metrics import acceptance
 from sdload.runner import Server, measure, write_json
 from sdload.workloads import build_workload, load_mtbench, load_spider
 
-# bfloat16 and a small KV cache, so that two copies of the model fit in the 7 GB of a GitHub machine.
-CPU_ARGS = ["--dtype", "bfloat16", "--max-model-len", "2048"]
+# bfloat16, a small KV cache and no compilation, so that two copies of the model fit in the
+# 7 GB of a GitHub machine (with torch.compile the machine ran out of memory and was stopped).
+CPU_ARGS = ["--dtype", "bfloat16", "--max-model-len", "2048", "--enforce-eager"]
 
 
 def tiny_configs() -> list[matrix.ServerConfig]:
@@ -30,8 +31,8 @@ def tiny_configs() -> list[matrix.ServerConfig]:
     common = dict(precision="bf16", target=settings.DRAFT, runs=runs, tier="smoke")
     return [
         matrix.ServerConfig(name="cpu-none", method="none", k=0, **common),
-        matrix.ServerConfig(name="cpu-ngram-k3", method="ngram", k=3, **common),
         matrix.ServerConfig(name="cpu-self-draft-k3", method="draft_model", k=3, draft=settings.DRAFT, **common),
+        matrix.ServerConfig(name="cpu-ngram-k3", method="ngram", k=3, **common),
     ]
 
 
@@ -94,6 +95,7 @@ def main(argv=None) -> int:
     report = {"vllm_flags": matrix.VLLM_FLAGS}
     for config in tiny_configs():
         asyncio.run(run_one(config, workload, args.out, args.port, report))
+        write_json(args.out / "smoke_report.json", report)  # kept even if a later server takes the machine down
 
     # Same tokens with and without speculation?
     runs = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in (args.out / "runs").glob("*.json")}

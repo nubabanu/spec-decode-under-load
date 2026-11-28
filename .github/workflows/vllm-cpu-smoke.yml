@@ -34,7 +34,9 @@ jobs:
       - name: Smoke test
         env:
           VLLM_CPU_KVCACHE_SPACE: "1"
-        run: python -m sdload.smoke --out results/cpu-smoke
+        run: |
+          (while true; do free -m | sed -n 2p >> memory.log; sleep 10; done) &
+          python -m sdload.smoke --out results/cpu-smoke
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -43,3 +45,4 @@ jobs:
             results/cpu-smoke/smoke_report.json
             results/cpu-smoke/servers
             help.txt
+            memory.log
