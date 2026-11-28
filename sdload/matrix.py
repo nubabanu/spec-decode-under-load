@@ -156,13 +156,14 @@ def gated_matrix() -> list[ServerConfig]:
 
 
 def full_matrix(tiers: list[str]) -> list[ServerConfig]:
+    """The configurations of the named tiers, in the order the tiers are named."""
+    builders = {"core": core_matrix, "extra": extra_matrix, "gated": gated_matrix}
+    unknown = [tier for tier in tiers if tier not in builders]
+    if unknown:
+        raise ValueError(f"unknown tiers {unknown}")
     configs = []
-    if "core" in tiers:
-        configs += core_matrix()
-    if "extra" in tiers:
-        configs += extra_matrix()
-    if "gated" in tiers:
-        configs += gated_matrix()
+    for tier in tiers:
+        configs += builders[tier]()
     names = [c.name for c in configs]
     if len(names) != len(set(names)):
         raise ValueError("two server configurations with the same name")

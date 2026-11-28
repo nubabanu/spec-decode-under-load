@@ -98,3 +98,10 @@ def test_flag_check_wants_the_option_itself():
     missing = matrix.missing_flags(help_text)
     assert "--disable-prefix-caching" not in missing and "--speculative-config" not in missing
     assert "--revision" in missing  # --tokenizer-revision is another flag
+
+
+def test_tiers_run_in_the_order_given():
+    names = [c.name for c in matrix.full_matrix(["core", "gated", "extra"])]
+    assert names.index("llama-none") < names.index("bf16-none-repeat")
+    with pytest.raises(ValueError):
+        matrix.full_matrix(["core", "everything"])
