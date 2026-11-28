@@ -57,6 +57,9 @@ PORT = 8000
 MAX_MODEL_LEN = 8192
 GPU_MEMORY_UTILIZATION = 0.90
 MAX_NUM_SEQS = 256
+# Tokens per engine step. Set for every configuration, so that vLLM does not pick another
+# default when speculation is on (it does so on a CPU and warns about it).
+MAX_NUM_BATCHED_TOKENS = 8192
 SERVED_MODEL_NAME = "target"
 
 # Qwen3 ends a turn with <|im_end|>. <|endoftext|> is its padding and document end.

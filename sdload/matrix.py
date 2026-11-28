@@ -68,6 +68,7 @@ def vllm_command(config: ServerConfig, port: int = settings.PORT) -> list[str]:
         "--max-model-len", str(settings.MAX_MODEL_LEN),
         "--gpu-memory-utilization", str(settings.GPU_MEMORY_UTILIZATION),
         "--max-num-seqs", str(settings.MAX_NUM_SEQS),
+        "--max-num-batched-tokens", str(settings.MAX_NUM_BATCHED_TOKENS),
         # Off, so that no run is faster because an earlier run left its prompts in the cache.
         "--disable-prefix-caching",
     ]
@@ -80,7 +81,8 @@ def vllm_command(config: ServerConfig, port: int = settings.PORT) -> list[str]:
 # Every vLLM flag the benchmark uses. The setup step checks each one against `vllm serve --help=all`.
 VLLM_FLAGS = [
     "--revision", "--host", "--port", "--served-model-name", "--seed", "--max-model-len",
-    "--gpu-memory-utilization", "--max-num-seqs", "--disable-prefix-caching", "--speculative-config",
+    "--gpu-memory-utilization", "--max-num-seqs", "--max-num-batched-tokens", "--disable-prefix-caching",
+    "--speculative-config",
 ]
 
 
