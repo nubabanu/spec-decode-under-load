@@ -96,6 +96,8 @@ def main(argv=None) -> int:
     for config in tiny_configs():
         asyncio.run(run_one(config, workload, args.out, args.port, report))
         write_json(args.out / "smoke_report.json", report)  # kept even if a later server takes the machine down
+        summary = {k: v for k, v in report[config.name].items() if k not in ("log_tail", "command")}
+        print(config.name, json.dumps(summary, default=str)[:4000], flush=True)
 
     # Same tokens with and without speculation?
     runs = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in (args.out / "runs").glob("*.json")}
