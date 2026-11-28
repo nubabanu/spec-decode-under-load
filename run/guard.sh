@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # The budget guard. Sourced by setup.sh and run_all.sh on the GPU machine.
 #
 # The deadline counts from the moment the VM booted, because billing starts then.

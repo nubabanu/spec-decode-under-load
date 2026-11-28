@@ -10,7 +10,7 @@
 # The dry run uses ENGINE=mock, DATA, RESULTS, LIMIT and MOCK_TIME_SCALE (see dry_run.sh).
 # Safe to start again: finished runs are kept and not repeated.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 
 ENGINE=${ENGINE:-vllm}
 RESULTS=${RESULTS:-results/h100}
