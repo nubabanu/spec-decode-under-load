@@ -1,0 +1,45 @@
+name: vllm-cpu-smoke
+
+# The pinned vLLM on a CPU with Qwen3-0.6B: are the flags, the streamed token ids,
+# the counters and the logprob answer what the GPU run expects? Started by hand.
+on:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: CPU information
+        run: lscpu | grep -E "Model name|^CPU\(s\)|Flags" | cut -c1-400; free -g
+      - name: Install the CPU build of vLLM 0.33.0
+        run: |
+          pip install "https://github.com/vllm-project/vllm/releases/download/v0.33.0rc3/vllm-0.33.0+cpu-cp38-abi3-manylinux_2_39_x86_64.whl" \
+            --extra-index-url https://download.pytorch.org/whl/cpu
+          pip list 2>/dev/null | grep -i -E "^(vllm|torch|transformers) "
+      - name: Every flag the GPU run uses exists
+        run: |
+          vllm serve --help=all > help.txt 2>&1 || vllm serve --help > help.txt 2>&1
+          python - <<'PY'
+          from sdload import matrix
+          text = open("help.txt").read()
+          missing = [f for f in matrix.VLLM_FLAGS if f not in text]
+          print("missing flags:", missing)
+          raise SystemExit(1 if missing else 0)
+          PY
+      - name: Smoke test
+        env:
+          VLLM_CPU_KVCACHE_SPACE: "2"
+        run: python -m sdload.smoke --out results/cpu-smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cpu-smoke
+          path: |
+            results/cpu-smoke/smoke_report.json
+            results/cpu-smoke/servers
+            help.txt

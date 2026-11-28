@@ -1,0 +1,8 @@
+.venv/
+.venv-gpu/
+__pycache__/
+.pytest_cache/
+data/
+results/dry-run/
+results/*/workloads/
+*.tgz

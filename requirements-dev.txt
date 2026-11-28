@@ -1,0 +1,2 @@
+# All that the tests and the dry run need. The GPU machine installs vLLM in run/setup.sh.
+pytest
