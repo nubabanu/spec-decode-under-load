@@ -33,7 +33,7 @@ jobs:
           PY
       - name: Smoke test
         env:
-          VLLM_CPU_KVCACHE_SPACE: "2"
+          VLLM_CPU_KVCACHE_SPACE: "1"
         run: python -m sdload.smoke --out results/cpu-smoke
       - uses: actions/upload-artifact@v4
         if: always()

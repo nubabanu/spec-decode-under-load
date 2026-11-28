@@ -21,7 +21,8 @@ from sdload.metrics import acceptance
 from sdload.runner import Server, measure, write_json
 from sdload.workloads import build_workload, load_mtbench, load_spider
 
-CPU_ARGS = ["--dtype", "float32", "--max-model-len", "2048"]
+# bfloat16 and a small KV cache, so that two copies of the model fit in the 7 GB of a GitHub machine.
+CPU_ARGS = ["--dtype", "bfloat16", "--max-model-len", "2048"]
 
 
 def tiny_configs() -> list[matrix.ServerConfig]:
