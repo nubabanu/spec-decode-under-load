@@ -69,7 +69,7 @@ def vllm_command(config: ServerConfig, port: int = settings.PORT) -> list[str]:
         "--gpu-memory-utilization", str(settings.GPU_MEMORY_UTILIZATION),
         "--max-num-seqs", str(settings.MAX_NUM_SEQS),
         # Off, so that no run is faster because an earlier run left its prompts in the cache.
-        "--no-enable-prefix-caching",
+        "--disable-prefix-caching",
     ]
     spec = config.speculative_config()
     if spec is not None:
@@ -80,7 +80,7 @@ def vllm_command(config: ServerConfig, port: int = settings.PORT) -> list[str]:
 # Every vLLM flag the benchmark uses. The setup step checks each one against `vllm serve --help=all`.
 VLLM_FLAGS = [
     "--revision", "--host", "--port", "--served-model-name", "--seed", "--max-model-len",
-    "--gpu-memory-utilization", "--max-num-seqs", "--no-enable-prefix-caching", "--speculative-config",
+    "--gpu-memory-utilization", "--max-num-seqs", "--disable-prefix-caching", "--speculative-config",
 ]
 
 
@@ -217,3 +217,10 @@ def estimate_run_minutes(config: ServerConfig, workload: str, prompts: int, conc
 def estimate_start_minutes(config: ServerConfig, first: bool) -> float:
     minutes = SERVER_START_MINUTES + (1.0 if config.method in ("draft_model", "eagle3") else 0.0)
     return minutes + (FIRST_START_EXTRA_MINUTES if first else 0.0)
+
+
+def missing_flags(help_text: str) -> list[str]:
+    """The flags of VLLM_FLAGS that `vllm serve --help=all` does not list as an option of their own."""
+    import re
+    return [flag for flag in VLLM_FLAGS
+            if not re.search(r"(^|[\s,])" + re.escape(flag) + r"(?=[\s,=]|$)", help_text, re.MULTILINE)]

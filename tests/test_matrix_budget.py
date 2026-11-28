@@ -28,7 +28,7 @@ def test_vllm_command_for_eagle3():
     spec = json.loads(command[command.index("--speculative-config") + 1])
     assert spec == {"method": "eagle3", "num_speculative_tokens": 3, "model": settings.EAGLE3["id"],
                     "revision": settings.EAGLE3["revision"]}
-    assert "--no-enable-prefix-caching" in command
+    assert "--disable-prefix-caching" in command
     flags = [part for part in command if part.startswith("--")]
     assert set(flags) <= set(matrix.VLLM_FLAGS)
 
@@ -90,3 +90,11 @@ def test_timeout_never_passes_the_deadline():
     budget = Budget(deadline=600, reserve_minutes=0, clock=Clock(0.0))
     assert budget.timeout_seconds(30) == 600
     assert Budget(deadline=10**6, clock=Clock(0.0)).timeout_seconds(1) == 600  # the 10-minute floor
+
+
+def test_flag_check_wants_the_option_itself():
+    help_text = ("  --enable-prefix-caching, --disable-prefix-caching\n  --tokenizer-revision TOKENIZER_REVISION\n"
+                 "  --speculative-config SPECULATIVE_CONFIG, -sc SPECULATIVE_CONFIG\n")
+    missing = matrix.missing_flags(help_text)
+    assert "--disable-prefix-caching" not in missing and "--speculative-config" not in missing
+    assert "--revision" in missing  # --tokenizer-revision is another flag

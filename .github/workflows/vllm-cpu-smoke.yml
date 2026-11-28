@@ -27,7 +27,7 @@ jobs:
           python - <<'PY'
           from sdload import matrix
           text = open("help.txt").read()
-          missing = [f for f in matrix.VLLM_FLAGS if f not in text]
+          missing = matrix.missing_flags(text)
           print("missing flags:", missing)
           raise SystemExit(1 if missing else 0)
           PY

@@ -74,7 +74,7 @@ def missing_vllm_flags() -> list[str] | None:
         help_text = run(["vllm", "serve", "--help"], timeout=300)
     if not help_text:
         return None
-    return [flag for flag in matrix.VLLM_FLAGS if flag not in help_text]
+    return matrix.missing_flags(help_text)
 
 
 def template_check() -> dict:
