@@ -132,6 +132,8 @@ def extra_matrix() -> list[ServerConfig]:
               note="vLLM's batch-invariant mode: do mismatches disappear?"),
         _qwen("bf16", "eagle3", k, name=f"bf16-eagle3-k{k}-batchinv", tier="extra", env=batch_invariant,
               runs=[("spider", 8), ("spider", 128)], note="EAGLE-3 in batch-invariant mode."),
+        _qwen("fp8", "none", 0, name="fp8-none-repeat", tier="extra", diagnose=True, runs=[("spider", 128)],
+              note="FP8 baseline again, then the logprob check where FP8 outputs split."),
         _qwen("bf16", "eagle3", 1, tier="extra", runs=sweep_runs, note="Shorter drafts."),
         _qwen("bf16", "eagle3", 5, tier="extra", runs=sweep_runs, note="Longer drafts than the head was trained for."),
         _qwen("bf16", "draft_model", 1, tier="extra", runs=sweep_runs, note="Shorter drafts."),

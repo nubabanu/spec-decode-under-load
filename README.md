@@ -61,7 +61,7 @@ Prefix caching is off, so no run is faster because an earlier one left its promp
 
 If time is left, the run also does these extras:
 
-- The baseline again, to see how much it repeats itself, plus the logprob check above.
+- The BF16 and the FP8 baseline again, to see how much each repeats itself, plus the logprob check above.
 - vLLM's batch-invariant mode (`VLLM_BATCH_INVARIANT=1`), with and without EAGLE-3. If outputs differ only because batches differ, this mode should make them equal.
 - 1 and 5 draft tokens for EAGLE-3 and the draft model.
 - Optional, with a Hugging Face token for Llama 3.1: two public EAGLE-3 heads for Llama-3.1-8B-Instruct at 7 draft tokens, one trained with LK losses ([nebius/EAGLE3-Llama-3.1-8B-Instruct](https://huggingface.co/nebius/EAGLE3-Llama-3.1-8B-Instruct)) and one from the EAGLE authors ([yuhuili/EAGLE3-LLaMA3.1-Instruct-8B](https://huggingface.co/yuhuili/EAGLE3-LLaMA3.1-Instruct-8B)). The question is whether a higher acceptance length at one request still shows at 32 and 128.

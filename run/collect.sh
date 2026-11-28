@@ -10,7 +10,7 @@ KEY=${KEY:-$HOME/.ssh/nebius_bench}
 SSH=(ssh -i "$KEY" -o StrictHostKeyChecking=accept-new "$USER_NAME@$IP")
 
 # Pack on the VM what exists now (also in the middle of a run), without the workload texts.
-"${SSH[@]}" 'cd spec-decode-under-load && tar czf /tmp/results-h100.tgz --exclude=workloads results'
+"${SSH[@]}" 'cd spec-decode-under-load && tar czf /tmp/results-h100.tgz --exclude=workloads --exclude="*.tgz" results'
 scp -i "$KEY" "$USER_NAME@$IP:/tmp/results-h100.tgz" results-h100.tgz
 mkdir -p results
 tar xzf results-h100.tgz
