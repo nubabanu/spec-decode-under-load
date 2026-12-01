@@ -8,33 +8,33 @@ import re
 import sqlite3
 import time
 from collections import Counter
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
-# The start of a ``` code block, with a language name such as "sql" if there is one.
-FENCE_START = r"```(?:[a-zA-Z]+\n)?"
+# The start of a ``` code block, with a language name such as "sql" or "sqlite3" if there is one.
+FENCE_START = r"```(?:[a-zA-Z0-9_+-]+\n)?"
 CODE_BLOCK = re.compile(FENCE_START + r"(.*?)```", re.DOTALL)
-SELECT_WORD = re.compile(r"\bselect\b", re.IGNORECASE)
-STARTS_WITH_WITH = re.compile(r"with\b", re.IGNORECASE)
+CTE_OR_SELECT = re.compile(
+    r"\b(?:with\s+(?:recursive\s+)?[a-zA-Z_\"`\[][a-zA-Z0-9_\"`\]]*(?:\s*\([^)]*\))?\s+as\s*\(|select\b)",
+    re.IGNORECASE,
+)
 ORDER_BY = re.compile(r"\border\s+by\b", re.IGNORECASE)
 MAX_ROWS = 100_000
-TIMEOUT_SECONDS = 30
+TIMEOUT_SECONDS = 30.0
 
 
 def extract_sql(answer: str) -> str:
     """Return the first SQL statement in `answer`, or "" if there is none."""
     block = CODE_BLOCK.search(answer)
-    if block:
-        text = block.group(1)
-    else:
-        text = re.sub(FENCE_START, "", answer)  # a code block that was never closed
+    text = block.group(1) if block else re.sub(FENCE_START, "", answer)
     text = text.strip()
 
-    # A query starts with SELECT, or with WITH if it defines a helper table first.
-    if not STARTS_WITH_WITH.match(text):
-        select = SELECT_WORD.search(text)
-        if not select:
-            return ""
-        text = text[select.start():]
+    # A query starts with SELECT, or with WITH [RECURSIVE] <name> AS ( if it defines a CTE first.
+    start = CTE_OR_SELECT.search(text)
+    if not start:
+        return ""
+    text = text[start.start() :]
 
     # Cut at the first semicolon that really ends a statement.
     for position, character in enumerate(text):
@@ -65,13 +65,13 @@ def read_schema(db_path: str | Path) -> str:
     return "\n\n".join(row[0].strip() for row in rows)
 
 
-def run_query(db_path: str | Path, sql: str) -> list[tuple]:
+def run_query(db_path: str | Path, sql: str) -> list[tuple[Any, ...]]:
     """Run one query and return its rows. Too slow or too many rows raises sqlite3.Error."""
     connection = open_read_only(db_path)
     deadline = time.monotonic() + TIMEOUT_SECONDS
-    connection.set_progress_handler(lambda: time.monotonic() > deadline, 100_000)
+    connection.set_progress_handler(lambda: int(time.monotonic() > deadline), 100_000)
     try:
-        rows = connection.execute(sql).fetchmany(MAX_ROWS + 1)
+        rows: list[tuple[Any, ...]] = connection.execute(sql).fetchmany(MAX_ROWS + 1)
     finally:
         connection.close()
     if len(rows) > MAX_ROWS:
@@ -83,17 +83,17 @@ def has_order_by(sql: str) -> bool:
     return ORDER_BY.search(sql) is not None
 
 
-def _round_floats(row: tuple) -> tuple:
+def _round_floats(row: Sequence[Any]) -> tuple[Any, ...]:
     return tuple(round(value, 6) if isinstance(value, float) else value for value in row)
 
 
-def same_result(predicted: list[tuple], gold: list[tuple], ordered: bool) -> bool:
+def same_result(predicted: Sequence[tuple[Any, ...]], gold: Sequence[tuple[Any, ...]], ordered: bool) -> bool:
     """Same rows. Same row order only if `ordered`; otherwise compared as a bag."""
-    predicted = [_round_floats(row) for row in predicted]
-    gold = [_round_floats(row) for row in gold]
+    pred_rounded = [_round_floats(row) for row in predicted]
+    gold_rounded = [_round_floats(row) for row in gold]
     if ordered:
-        return predicted == gold
-    return Counter(predicted) == Counter(gold)
+        return pred_rounded == gold_rounded
+    return Counter(pred_rounded) == Counter(gold_rounded)
 
 
 def check_answer(db_path: str | Path, predicted_sql: str, gold_sql: str) -> tuple[bool, str]:

@@ -7,6 +7,7 @@ so far: the median of actual / estimated over the finished steps.
 """
 
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from sdload.stats import median
@@ -19,8 +20,8 @@ MIN_CORRECTION, MAX_CORRECTION = 0.25, 4.0
 class Budget:
     deadline: float  # seconds since the epoch
     reserve_minutes: float = 15.0
-    ratios: list = field(default_factory=list)
-    clock: object = time.time
+    ratios: list[float] = field(default_factory=list)
+    clock: Callable[[], float] = time.time
 
     def correction(self) -> float:
         if not self.ratios:

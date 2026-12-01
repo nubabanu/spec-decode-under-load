@@ -1,12 +1,15 @@
 """Compare the outputs of two runs, request by request and token by token."""
 
+from collections.abc import Sequence
+from typing import Any
 
-def first_divergence(a: list, b: list) -> int | None:
+
+def first_divergence(a: Sequence[Any], b: Sequence[Any]) -> int | None:
     """The first position where two sequences differ, or None if they are equal.
 
     If one sequence is a prefix of the other, the answer is the length of the shorter one.
     """
-    for position, (x, y) in enumerate(zip(a, b)):
+    for position, (x, y) in enumerate(zip(a, b, strict=False)):
         if x != y:
             return position
     if len(a) != len(b):
@@ -14,16 +17,17 @@ def first_divergence(a: list, b: list) -> int | None:
     return None
 
 
-def _sequence(record: dict, use_tokens: bool):
-    return record["token_ids"] if use_tokens else record["text"]
+def _sequence(record: dict[str, Any], use_tokens: bool) -> Sequence[Any]:
+    seq: Sequence[Any] = record["token_ids"] if use_tokens else record["text"]
+    return seq
 
 
-def match_key(record: dict) -> str:
+def match_key(record: dict[str, Any]) -> str:
     """The first copy of a prompt (#r0) matches the same prompt in a run without copies."""
-    return record["item_id"] if record["id"].endswith("#r0") else record["id"]
+    return str(record["item_id"] if record["id"].endswith("#r0") else record["id"])
 
 
-def compare_runs(run_a: dict, run_b: dict) -> dict:
+def compare_runs(run_a: dict[str, Any], run_b: dict[str, Any]) -> dict[str, Any]:
     """Match the requests of two runs by id and compare their outputs.
 
     Token ids are compared when both runs have them, the text otherwise.
@@ -45,14 +49,16 @@ def compare_runs(run_a: dict, run_b: dict) -> dict:
             same_text += 1
         position = first_divergence(_sequence(a, use_tokens), _sequence(b, use_tokens))
         if position is not None:
-            divergences.append({
-                "id": request_id,
-                "position": position,
-                "length_a": len(_sequence(a, use_tokens)),
-                "length_b": len(_sequence(b, use_tokens)),
-                "token_a": a["token_ids"][position] if use_tokens and position < len(a["token_ids"]) else None,
-                "token_b": b["token_ids"][position] if use_tokens and position < len(b["token_ids"]) else None,
-            })
+            divergences.append(
+                {
+                    "id": request_id,
+                    "position": position,
+                    "length_a": len(_sequence(a, use_tokens)),
+                    "length_b": len(_sequence(b, use_tokens)),
+                    "token_a": a["token_ids"][position] if use_tokens and position < len(a["token_ids"]) else None,
+                    "token_b": b["token_ids"][position] if use_tokens and position < len(b["token_ids"]) else None,
+                }
+            )
     return {
         "a": run_a["run_id"],
         "b": run_b["run_id"],
@@ -67,9 +73,9 @@ def compare_runs(run_a: dict, run_b: dict) -> dict:
     }
 
 
-def repeats_agree(run: dict) -> dict:
+def repeats_agree(run: dict[str, Any]) -> dict[str, int]:
     """Within one run, do the copies of the same prompt (#r0, #r1, ...) give the same output?"""
-    groups: dict[str, list[dict]] = {}
+    groups: dict[str, list[dict[str, Any]]] = {}
     for record in run["requests"]:
         if record["error"]:
             continue

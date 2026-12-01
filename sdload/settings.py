@@ -21,7 +21,10 @@ EAGLE3 = {"id": "RedHatAI/Qwen3-8B-speculator.eagle3", "revision": "08610ffa01dd
 LLAMA_TARGET = {"id": "meta-llama/Llama-3.1-8B-Instruct", "revision": "0e9e39f249a16976918f6564b8830bc894c89659"}
 # Two EAGLE-3 heads for the same target: one trained with LK losses, one with the original EAGLE-3 recipe.
 LLAMA_HEAD_LK = {"id": "nebius/EAGLE3-Llama-3.1-8B-Instruct", "revision": "debc7c5b3743475f52d5526facc19917d653d5d4"}
-LLAMA_HEAD_EAGLE3 = {"id": "yuhuili/EAGLE3-LLaMA3.1-Instruct-8B", "revision": "ada412b672e293d682423de84a095447bf38a637"}
+LLAMA_HEAD_EAGLE3 = {
+    "id": "yuhuili/EAGLE3-LLaMA3.1-Instruct-8B",
+    "revision": "ada412b672e293d682423de84a095447bf38a637",
+}
 
 # Data. Spider comes from the same file as in sql-under-compression.
 SPIDER_REPO = "xlangai/spider"

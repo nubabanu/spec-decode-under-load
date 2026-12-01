@@ -17,6 +17,7 @@ import json
 import random
 import re
 import sys
+from typing import Any
 
 WORDS = (
     "the a of to and in is it that for on with as this be are by an or from at which not can more one "
@@ -26,8 +27,11 @@ WORDS = (
 TABLE = re.compile(r"CREATE TABLE\s+[\"`]?(\w+)", re.IGNORECASE)
 OUTPUT_BASE = 1000
 # Chance that a drafted token is accepted, by method and by kind of prompt.
-ACCEPT = {"ngram": {"sql": 0.8, "chat": 0.45}, "draft_model": {"sql": 0.75, "chat": 0.6},
-          "eagle3": {"sql": 0.8, "chat": 0.65}}
+ACCEPT = {
+    "ngram": {"sql": 0.8, "chat": 0.45},
+    "draft_model": {"sql": 0.75, "chat": 0.6},
+    "eagle3": {"sql": 0.8, "chat": 0.65},
+}
 # n-gram finds nothing to propose in this share of steps.
 NGRAM_MISS = {"sql": 0.1, "chat": 0.4}
 # Toy cost model, in milliseconds before time scaling.
@@ -38,19 +42,22 @@ FP8_FACTOR = 0.75
 
 
 def word_id(word: str) -> int:
-    return OUTPUT_BASE + WORDS.index(word) if word in WORDS else OUTPUT_BASE + len(WORDS) + int(
-        hashlib.sha256(word.encode()).hexdigest(), 16) % 5000
+    return (
+        OUTPUT_BASE + WORDS.index(word)
+        if word in WORDS
+        else OUTPUT_BASE + len(WORDS) + int(hashlib.sha256(word.encode()).hexdigest(), 16) % 5000
+    )
 
 
 class Vocab:
     """Output ids to text pieces, filled as words are first used."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.pieces: dict[int, str] = {}
 
     def encode_words(self, words: list[str]) -> list[int]:
         ids = []
-        for index, word in enumerate(words):
+        for word in words:
             token = word_id(word)
             self.pieces.setdefault(token, word)
             ids.append(token)
@@ -61,7 +68,7 @@ class Vocab:
         return word if first else " " + word
 
 
-def split_prompt(prompt) -> tuple[str, list[int]]:
+def split_prompt(prompt: str | list[int]) -> tuple[str, list[int]]:
     """The prompt text and the output ids appended after it (for logprob queries)."""
     if isinstance(prompt, str):
         return prompt, []
@@ -85,18 +92,26 @@ def target_output(text: str, max_tokens: int, vocab: Vocab) -> tuple[list[int], 
 
 
 class Request:
-    def __init__(self, key: str, kind: str, tokens: list[int], finish: str):
+    def __init__(self, key: str, kind: str, tokens: list[int], finish: str) -> None:
         self.key = key
         self.kind = kind
         self.tokens = tokens
         self.finish = finish
         self.position = 0
-        self.queue: asyncio.Queue = asyncio.Queue()
+        self.queue: asyncio.Queue[tuple[list[int], bool]] = asyncio.Queue()
 
 
 class Engine:
-    def __init__(self, method: str, k: int, precision: str, time_scale: float, max_num_seqs: int,
-                 flip_prob: float, flip_min_batch: int):
+    def __init__(
+        self,
+        method: str,
+        k: int,
+        precision: str,
+        time_scale: float,
+        max_num_seqs: int,
+        flip_prob: float,
+        flip_min_batch: int,
+    ) -> None:
         self.method = method
         self.k = k if method != "none" else 0
         self.time_scale = time_scale
@@ -106,7 +121,10 @@ class Engine:
         self.speed = FP8_FACTOR if precision == "fp8" else 1.0
         self.active: list[Request] = []
         self.wake = asyncio.Event()
-        self.counters = {"drafts": 0, "draft_tokens": 0, "accepted": 0, "per_pos": [0] * max(self.k, 1)}
+        self.drafts = 0
+        self.draft_tokens = 0
+        self.accepted = 0
+        self.per_pos = [0] * max(self.k, 1)
         self.steps = 0
 
     def add(self, request: Request) -> None:
@@ -139,43 +157,51 @@ class Engine:
                 accepted = 0
                 while accepted < self.k and generator.random() < ACCEPT[self.method][request.kind]:
                     accepted += 1
-                self.counters["drafts"] += 1
-                self.counters["draft_tokens"] += self.k
-                self.counters["accepted"] += accepted
+                self.drafts += 1
+                self.draft_tokens += self.k
+                self.accepted += accepted
                 for position in range(accepted):
-                    self.counters["per_pos"][position] += 1
+                    self.per_pos[position] += 1
                 emitted = accepted + 1
         start = request.position
         end = min(len(request.tokens), start + emitted)
         new = list(request.tokens[start:end])
-        if self.flip_prob > 0 and batch >= self.flip_min_batch and new:
-            if random.Random(f"flip:{request.key}:{start}:{batch}").random() < self.flip_prob:
-                new[0] += 1  # a wrong token, as a batch-dependent rounding error might give
+        if (
+            self.flip_prob > 0
+            and batch >= self.flip_min_batch
+            and new
+            and random.Random(f"flip:{request.key}:{start}:{batch}").random() < self.flip_prob
+        ):
+            new[0] += 1  # a wrong token, as a batch-dependent rounding error might give
         request.position = end
         request.queue.put_nowait((new, end >= len(request.tokens)))
 
     def metrics_text(self) -> str:
-        lines = ["# HELP vllm:num_requests_running Requests in the batch.",
-                 "# TYPE vllm:num_requests_running gauge",
-                 f'vllm:num_requests_running{{engine="0",model_name="target"}} {len(self.active)}.0']
+        lines = [
+            "# HELP vllm:num_requests_running Requests in the batch.",
+            "# TYPE vllm:num_requests_running gauge",
+            f'vllm:num_requests_running{{engine="0",model_name="target"}} {len(self.active)}.0',
+        ]
         if self.method != "none":
             labels = 'engine="0",model_name="target"'
             lines += [
                 "# TYPE vllm:spec_decode_num_drafts_total counter",
-                f"vllm:spec_decode_num_drafts_total{{{labels}}} {self.counters['drafts']}.0",
+                f"vllm:spec_decode_num_drafts_total{{{labels}}} {self.drafts}.0",
                 "# TYPE vllm:spec_decode_num_draft_tokens_total counter",
-                f"vllm:spec_decode_num_draft_tokens_total{{{labels}}} {self.counters['draft_tokens']}.0",
+                f"vllm:spec_decode_num_draft_tokens_total{{{labels}}} {self.draft_tokens}.0",
                 "# TYPE vllm:spec_decode_num_accepted_tokens_total counter",
-                f"vllm:spec_decode_num_accepted_tokens_total{{{labels}}} {self.counters['accepted']}.0",
+                f"vllm:spec_decode_num_accepted_tokens_total{{{labels}}} {self.accepted}.0",
                 "# TYPE vllm:spec_decode_num_accepted_tokens_per_pos_total counter",
             ]
             for position in range(self.k):
-                lines.append(f'vllm:spec_decode_num_accepted_tokens_per_pos_total{{{labels},position="{position}"}} '
-                             f"{self.counters['per_pos'][position]}.0")
+                lines.append(
+                    f'vllm:spec_decode_num_accepted_tokens_per_pos_total{{{labels},position="{position}"}} '
+                    f"{self.per_pos[position]}.0"
+                )
         return "\n".join(lines) + "\n"
 
 
-async def read_request(reader: asyncio.StreamReader):
+async def read_request(reader: asyncio.StreamReader) -> tuple[str, str, bytes] | None:
     line = await reader.readline()
     if not line:
         return None
@@ -193,18 +219,21 @@ async def read_request(reader: asyncio.StreamReader):
     return method, path, body
 
 
-def respond(writer, status: int, body: bytes, content_type: str = "application/json") -> None:
+def respond(writer: asyncio.StreamWriter, status: int, body: bytes, content_type: str = "application/json") -> None:
     reason = {200: "OK", 400: "Bad Request", 404: "Not Found"}.get(status, "Error")
-    writer.write(f"HTTP/1.1 {status} {reason}\r\nContent-Type: {content_type}\r\n"
-                 f"Content-Length: {len(body)}\r\nConnection: close\r\n\r\n".encode() + body)
+    writer.write(
+        f"HTTP/1.1 {status} {reason}\r\nContent-Type: {content_type}\r\n"
+        f"Content-Length: {len(body)}\r\nConnection: close\r\n\r\n".encode()
+        + body
+    )
 
 
-def chunk(writer, data: str) -> None:
+def chunk(writer: asyncio.StreamWriter, data: str) -> None:
     payload = data.encode()
     writer.write(f"{len(payload):x}\r\n".encode() + payload + b"\r\n")
 
 
-def logprobs_answer(engine: Engine, vocab: Vocab, payload: dict) -> dict:
+def logprobs_answer(vocab: Vocab, payload: dict[str, Any]) -> dict[str, Any]:
     """One next token with its top logprobs, for the mismatch diagnosis."""
     text, tail = split_prompt(payload["prompt"])
     tokens, _ = target_output(text, 10_000, vocab)
@@ -214,15 +243,28 @@ def logprobs_answer(engine: Engine, vocab: Vocab, payload: dict) -> dict:
     margin = 0.001 if random.Random(f"tie:{text}:{position}").random() < 0.5 else 2.5
     top_logprobs = {f"token_id:{top}": -0.05, f"token_id:{runner_up}": -0.05 - margin}
     return {
-        "id": "cmpl-mock", "object": "text_completion", "model": "target",
-        "choices": [{"index": 0, "text": vocab.piece(top, True), "token_ids": [top], "finish_reason": "length",
-                     "logprobs": {"tokens": [f"token_id:{top}"], "token_logprobs": [-0.05],
-                                  "top_logprobs": [top_logprobs], "text_offset": [0]}}],
+        "id": "cmpl-mock",
+        "object": "text_completion",
+        "model": "target",
+        "choices": [
+            {
+                "index": 0,
+                "text": vocab.piece(top, True),
+                "token_ids": [top],
+                "finish_reason": "length",
+                "logprobs": {
+                    "tokens": [f"token_id:{top}"],
+                    "token_logprobs": [-0.05],
+                    "top_logprobs": [top_logprobs],
+                    "text_offset": [0],
+                },
+            }
+        ],
         "usage": {"prompt_tokens": len(payload["prompt"]), "completion_tokens": 1, "total_tokens": 0},
     }
 
 
-async def handle(engine: Engine, vocab: Vocab, reader, writer) -> None:
+async def handle(engine: Engine, vocab: Vocab, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
     try:
         parsed = await read_request(reader)
         if parsed is None:
@@ -236,8 +278,10 @@ async def handle(engine: Engine, vocab: Vocab, reader, writer) -> None:
             respond(writer, 200, engine.metrics_text().encode(), "text/plain; version=0.0.4")
         elif path == "/v1/completions" and method == "POST":
             payload = json.loads(body)
-            if not payload.get("stream"):
-                respond(writer, 200, json.dumps(logprobs_answer(engine, vocab, payload)).encode())
+            if payload.get("prompt") is None:
+                respond(writer, 400, b'{"error": "missing prompt"}')
+            elif not payload.get("stream"):
+                respond(writer, 200, json.dumps(logprobs_answer(vocab, payload)).encode())
             else:
                 await stream(engine, vocab, payload, writer)
         else:
@@ -249,13 +293,14 @@ async def handle(engine: Engine, vocab: Vocab, reader, writer) -> None:
         writer.close()
 
 
-async def stream(engine: Engine, vocab: Vocab, payload: dict, writer) -> None:
+async def stream(engine: Engine, vocab: Vocab, payload: dict[str, Any], writer: asyncio.StreamWriter) -> None:
     text, _ = split_prompt(payload["prompt"])
     tokens, finish = target_output(text, int(payload.get("max_tokens", 16)), vocab)
     kind = "sql" if "Database schema" in text else "chat"
     request = Request(key=hashlib.sha256(text.encode()).hexdigest(), kind=kind, tokens=tokens, finish=finish)
-    writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n"
-                 b"Transfer-Encoding: chunked\r\nConnection: close\r\n\r\n")
+    writer.write(
+        b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n"
+    )
     engine.add(request)
     sent = 0
     prompt_tokens = len(payload["prompt"]) if isinstance(payload["prompt"], list) else len(text)
@@ -263,12 +308,20 @@ async def stream(engine: Engine, vocab: Vocab, payload: dict, writer) -> None:
         new, finished = await request.queue.get()
         pieces = "".join(vocab.piece(t, first=(sent + i == 0)) for i, t in enumerate(new))
         sent += len(new)
-        choice = {"index": 0, "text": pieces, "logprobs": None,
-                  "finish_reason": request.finish if finished else None}
+        choice: dict[str, Any] = {
+            "index": 0,
+            "text": pieces,
+            "logprobs": None,
+            "finish_reason": request.finish if finished else None,
+        }
         if payload.get("return_token_ids"):
             choice["token_ids"] = new
-        chunk(writer, "data: " + json.dumps({"id": "cmpl-mock", "object": "text_completion",
-                                             "model": "target", "choices": [choice]}) + "\n\n")
+        chunk(
+            writer,
+            "data: "
+            + json.dumps({"id": "cmpl-mock", "object": "text_completion", "model": "target", "choices": [choice]})
+            + "\n\n",
+        )
         await writer.drain()
         if finished:
             break
@@ -279,9 +332,10 @@ async def stream(engine: Engine, vocab: Vocab, payload: dict, writer) -> None:
     writer.write(b"0\r\n\r\n")
 
 
-async def serve(args) -> None:
-    engine = Engine(args.method, args.k, args.precision, args.time_scale, args.max_num_seqs,
-                    args.flip_prob, args.flip_min_batch)
+async def serve(args: argparse.Namespace) -> None:
+    engine = Engine(
+        args.method, args.k, args.precision, args.time_scale, args.max_num_seqs, args.flip_prob, args.flip_min_batch
+    )
     vocab = Vocab()
     server = await asyncio.start_server(lambda r, w: handle(engine, vocab, r, w), args.host, args.port)
     print("MOCK ENGINE: numbers from this server mean nothing.", flush=True)
@@ -294,7 +348,7 @@ async def serve(args) -> None:
     loop_task.cancel()
 
 
-def main(argv=None) -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)

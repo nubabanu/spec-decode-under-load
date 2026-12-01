@@ -47,13 +47,14 @@ def score_runs(results: Path, spider_dir: Path) -> int:
     return scored
 
 
-def main(argv=None) -> None:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("results", type=Path)
     parser.add_argument("spider_dir", type=Path)
     args = parser.parse_args(argv)
     count = score_runs(args.results, args.spider_dir)
     print(f"scored {count} runs")
+    return 0
 
 
 if __name__ == "__main__":

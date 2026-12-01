@@ -16,6 +16,7 @@ import subprocess
 import sys
 from importlib import metadata
 from pathlib import Path
+from typing import Any
 
 from sdload import matrix, settings
 from sdload.workloads import qwen3_chat, spider_messages
@@ -23,15 +24,16 @@ from sdload.workloads import qwen3_chat, spider_messages
 PACKAGES = ["vllm", "torch", "transformers", "flashinfer-python", "huggingface-hub", "triton"]
 
 
-def package_versions() -> dict:
-    versions = {"python": platform.python_version()}
+def package_versions() -> dict[str, str | None]:
+    versions: dict[str, str | None] = {"python": platform.python_version()}
     for name in PACKAGES:
         try:
             versions[name] = metadata.version(name)
         except metadata.PackageNotFoundError:
             versions[name] = None
     try:
-        import torch
+        import torch  # noqa: PLC0415
+
         versions["torch_cuda"] = torch.version.cuda
     except Exception:  # torch is missing on machines without the GPU stack
         versions["torch_cuda"] = None
@@ -40,25 +42,25 @@ def package_versions() -> dict:
 
 def run(command: list[str], timeout: float = 120) -> str:
     try:
-        return subprocess.run(command, capture_output=True, text=True, timeout=timeout).stdout
+        return subprocess.run(command, check=False, capture_output=True, text=True, timeout=timeout).stdout
     except (OSError, subprocess.TimeoutExpired):
         return ""
 
 
-def gpu_facts() -> list[dict]:
+def gpu_facts() -> list[dict[str, str]]:
     fields = "name,driver_version,memory.total,pci.bus_id,clocks.max.sm,power.limit"
     out = run(["nvidia-smi", f"--query-gpu={fields}", "--format=csv,noheader"])
     gpus = []
     for line in out.strip().splitlines():
         values = [v.strip() for v in line.split(",")]
-        gpus.append(dict(zip(fields.split(","), values)))
+        gpus.append(dict(zip(fields.split(","), values, strict=False)))
     return gpus
 
 
-def machine_facts() -> dict:
-    facts = {"platform": platform.platform(), "cpus": os.cpu_count()}
+def machine_facts() -> dict[str, Any]:
+    facts: dict[str, Any] = {"platform": platform.platform(), "cpus": os.cpu_count()}
     try:
-        for line in Path("/proc/meminfo").read_text().splitlines():
+        for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
             if line.startswith("MemTotal"):
                 facts["ram_gib"] = round(int(line.split()[1]) / 1024 / 1024, 1)
     except OSError:
@@ -77,32 +79,45 @@ def missing_vllm_flags() -> list[str] | None:
     return matrix.missing_flags(help_text)
 
 
-def template_check() -> dict:
+def template_check() -> dict[str, Any]:
     """Does the hand-written Qwen3 prompt match the real chat template?"""
     try:
-        from transformers import AutoTokenizer
+        from transformers import AutoTokenizer  # noqa: PLC0415
+
         tokenizer = AutoTokenizer.from_pretrained(settings.TARGET["id"], revision=settings.TARGET["revision"])
     except Exception as error:
         return {"checked": False, "error": str(error)}
-    samples = [spider_messages("CREATE TABLE t (a INT)", "How many rows?"),
-               [{"role": "user", "content": "Write a haiku about load."}]]
+    samples = [
+        spider_messages("CREATE TABLE t (a INT)", "How many rows?"),
+        [{"role": "user", "content": "Write a haiku about load."}],
+    ]
     results = []
     for messages in samples:
-        real = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True,
-                                             enable_thinking=False)
+        real = tokenizer.apply_chat_template(
+            messages, tokenize=False, add_generation_prompt=True, enable_thinking=False
+        )
         results.append({"equal": real == qwen3_chat(messages), "real": real})
     return {"checked": True, "all_equal": all(r["equal"] for r in results), "samples": results}
 
 
-def main(argv=None) -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("output", type=Path)
     parser.add_argument("--mock", action="store_true", help="record only, no GPU checks")
     args = parser.parse_args(argv)
 
-    document = {"versions": package_versions(), "machine": machine_facts(), "gpus": gpu_facts(),
-                "settings": {"vllm_pinned": settings.VLLM_VERSION, "target": settings.TARGET,
-                             "target_fp8": settings.TARGET_FP8, "draft": settings.DRAFT, "eagle3": settings.EAGLE3}}
+    document: dict[str, Any] = {
+        "versions": package_versions(),
+        "machine": machine_facts(),
+        "gpus": gpu_facts(),
+        "settings": {
+            "vllm_pinned": settings.VLLM_VERSION,
+            "target": settings.TARGET,
+            "target_fp8": settings.TARGET_FP8,
+            "draft": settings.DRAFT,
+            "eagle3": settings.EAGLE3,
+        },
+    }
     problems = []
     if not args.mock:
         if document["versions"]["vllm"] != settings.VLLM_VERSION:
@@ -117,8 +132,11 @@ def main(argv=None) -> int:
             problems.append(f"vLLM does not know these flags: {', '.join(missing)}")
         document["chat_template"] = template_check()
         if not document["chat_template"].get("all_equal", False):
-            print("warning: the hand-written Qwen3 prompt differs from the real chat template; "
-                  "the run uses the real template", file=sys.stderr)
+            print(
+                "warning: the hand-written Qwen3 prompt differs from the real chat template; "
+                "the run uses the real template",
+                file=sys.stderr,
+            )
     document["problems"] = problems
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(document, indent=1), encoding="utf-8")

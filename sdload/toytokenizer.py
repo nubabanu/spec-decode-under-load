@@ -8,8 +8,18 @@ from sdload.workloads import qwen3_chat
 
 
 class ToyTokenizer:
-    def apply_chat_template(self, messages, tokenize=False, add_generation_prompt=True, enable_thinking=False):
+    def apply_chat_template(
+        self,
+        messages: list[dict[str, str]],
+        tokenize: bool = False,
+        add_generation_prompt: bool = True,
+        enable_thinking: bool = False,
+    ) -> str:
+        if tokenize or not add_generation_prompt or enable_thinking:
+            raise ValueError("ToyTokenizer supports only untokenized generation prompts with thinking disabled")
         return qwen3_chat(messages)
 
-    def __call__(self, text, add_special_tokens=False):
+    def __call__(self, text: str, add_special_tokens: bool = False) -> dict[str, list[int]]:
+        if add_special_tokens:
+            raise ValueError("ToyTokenizer expects special tokens already rendered in text")
         return {"input_ids": list(text.encode("utf-8"))}

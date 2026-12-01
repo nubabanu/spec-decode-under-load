@@ -1,10 +1,12 @@
 """Statistics without dependencies: percentiles, bootstrap intervals, the sign test, crossovers."""
 
+import itertools
 import math
 import random
+from collections.abc import Callable, Sequence
 
 
-def percentile(values: list[float], q: float) -> float:
+def percentile(values: Sequence[float], q: float) -> float:
     """The q-th percentile (0 to 100) with linear interpolation, as numpy's default does."""
     if not values:
         raise ValueError("percentile of no values")
@@ -16,23 +18,26 @@ def percentile(values: list[float], q: float) -> float:
     high = math.ceil(position)
     if low == high:
         return float(ordered[low])
-    return ordered[low] + (ordered[high] - ordered[low]) * (position - low)
+    return float(ordered[low] + (ordered[high] - ordered[low]) * (position - low))
 
 
-def median(values: list[float]) -> float:
+def median(values: Sequence[float]) -> float:
     return percentile(values, 50)
 
 
-def bootstrap_interval(values: list[float], statistic=median, rounds: int = 2000,
-                       level: float = 0.95, seed: int = 0) -> tuple[float, float]:
+def bootstrap_interval(
+    values: Sequence[float],
+    statistic: Callable[[Sequence[float]], float] = median,
+    rounds: int = 2000,
+    level: float = 0.95,
+    seed: int = 0,
+) -> tuple[float, float]:
     """A percentile bootstrap interval for `statistic` of `values`. Same seed, same interval."""
     if not values:
         raise ValueError("bootstrap of no values")
     generator = random.Random(seed)
     count = len(values)
-    estimates = sorted(
-        statistic([values[generator.randrange(count)] for _ in range(count)]) for _ in range(rounds)
-    )
+    estimates = sorted(statistic([values[generator.randrange(count)] for _ in range(count)]) for _ in range(rounds))
     tail = (1 - level) / 2 * 100
     return percentile(estimates, tail), percentile(estimates, 100 - tail)
 
@@ -57,10 +62,10 @@ def sign_test(lost: int, gained: int) -> float:
         return 1.0
     smaller = min(lost, gained)
     one_side = sum(math.comb(tosses, heads) for heads in range(smaller + 1)) / 2**tosses
-    return min(1.0, 2 * one_side)
+    return float(min(1.0, 2 * one_side))
 
 
-def crossover(concurrencies: list[int], speedups: list[float]) -> float | None:
+def crossover(concurrencies: Sequence[int], speedups: Sequence[float]) -> float | None:
     """The load at which a speedup first falls to 1.0, interpolated on a log2 scale.
 
     Returns None if the speedup stays above 1.0 at every measured load,
@@ -68,18 +73,18 @@ def crossover(concurrencies: list[int], speedups: list[float]) -> float | None:
     """
     if len(concurrencies) != len(speedups) or not concurrencies:
         raise ValueError("need one speedup per load")
-    pairs = sorted(zip(concurrencies, speedups))
+    pairs = sorted(zip(concurrencies, speedups, strict=True))
     if pairs[0][1] <= 1.0:
         return float(pairs[0][0])
-    for (c_low, s_low), (c_high, s_high) in zip(pairs, pairs[1:]):
+    for (c_low, s_low), (c_high, s_high) in itertools.pairwise(pairs):
         if s_high <= 1.0:
             x_low, x_high = math.log2(c_low), math.log2(c_high)
             fraction = (s_low - 1.0) / (s_low - s_high)
-            return 2 ** (x_low + fraction * (x_high - x_low))
+            return float(2 ** (x_low + fraction * (x_high - x_low)))
     return None
 
 
-def mean_in_flight(intervals: list[tuple[float, float]]) -> float:
+def mean_in_flight(intervals: Sequence[tuple[float, float]]) -> float:
     """Average number of requests in flight between the first start and the last end."""
     if not intervals:
         return 0.0

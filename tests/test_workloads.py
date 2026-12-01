@@ -1,15 +1,18 @@
+from pathlib import Path
+
 from sdload import settings
 from sdload.toytokenizer import ToyTokenizer
 from sdload.workloads import build_workload, load_mtbench, load_spider, qwen3_chat, requests_for
 
 
-def test_qwen3_prompt_without_thinking():
+def test_qwen3_prompt_without_thinking() -> None:
     text = qwen3_chat([{"role": "system", "content": "S"}, {"role": "user", "content": "U"}])
-    assert text == ("<|im_start|>system\nS<|im_end|>\n<|im_start|>user\nU<|im_end|>\n"
-                    "<|im_start|>assistant\n<think>\n\n</think>\n\n")
+    assert text == (
+        "<|im_start|>system\nS<|im_end|>\n<|im_start|>user\nU<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+    )
 
 
-def test_spider_items_keep_order_and_gold(data_dir):
+def test_spider_items_keep_order_and_gold(data_dir: Path) -> None:
     items = load_spider(data_dir / "spider")
     assert [i["id"] for i in items[:2]] == ["spider-0000", "spider-0001"]
     assert items[0]["meta"] == {"db_id": "concert", "gold_sql": "SELECT count(*) FROM singer"}
@@ -19,13 +22,13 @@ def test_spider_items_keep_order_and_gold(data_dir):
     assert user.endswith("Question: How many singers are there?")
 
 
-def test_mtbench_first_turns(data_dir):
+def test_mtbench_first_turns(data_dir: Path) -> None:
     items = load_mtbench(data_dir / "mtbench" / "question.jsonl")
     assert len(items) == 16 and items[0]["id"] == "mtbench-081"
     assert items[0]["messages"] == [{"role": "user", "content": "Made-up chat prompt number 0 about writing."}]
 
 
-def test_token_ids_come_from_the_tokenizer(data_dir):
+def test_token_ids_come_from_the_tokenizer(data_dir: Path) -> None:
     items = load_mtbench(data_dir / "mtbench" / "question.jsonl")
     workload = build_workload("mtbench", items, 512, "test", tokenizer=ToyTokenizer(), limit=3)
     assert len(workload["items"]) == 3
@@ -33,7 +36,7 @@ def test_token_ids_come_from_the_tokenizer(data_dir):
     assert bytes(item["prompt_token_ids"]).decode() == item["prompt"]
 
 
-def test_requests_repeat_to_fill_the_load(data_dir):
+def test_requests_repeat_to_fill_the_load(data_dir: Path) -> None:
     items = load_mtbench(data_dir / "mtbench" / "question.jsonl")
     workload = build_workload("mtbench", items, 512, "test")
     assert [r["id"] for r in requests_for(workload, 1)][:2] == ["mtbench-081", "mtbench-082"]

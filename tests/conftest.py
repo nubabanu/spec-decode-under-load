@@ -3,6 +3,7 @@ import sqlite3
 import subprocess
 import sys
 import time
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
@@ -13,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 @pytest.fixture
-def db_path(tmp_path):
+def db_path(tmp_path: Path) -> Path:
     """A small SQLite database with singers, two of them with the same name and age."""
     path = tmp_path / "concert.sqlite"
     connection = sqlite3.connect(path)
@@ -30,7 +31,7 @@ def db_path(tmp_path):
 
 
 @pytest.fixture
-def data_dir(tmp_path):
+def data_dir(tmp_path: Path) -> Path:
     target = tmp_path / "data"
     fixtures.make(target)
     return target
@@ -39,20 +40,44 @@ def data_dir(tmp_path):
 def free_port() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+        return int(s.getsockname()[1])
 
 
 @pytest.fixture
-def start_mock():
+def start_mock() -> Iterator[Callable[..., int]]:
     """Start mock servers on free ports; all are stopped after the test."""
-    processes = []
+    processes: list[subprocess.Popen[bytes]] = []
 
-    def start(method="none", k=0, flip_prob=0.0, flip_min_batch=1_000_000, time_scale=0.05):
+    def start(
+        method: str = "none",
+        k: int = 0,
+        flip_prob: float = 0.0,
+        flip_min_batch: int = 1_000_000,
+        time_scale: float = 0.05,
+    ) -> int:
         port = free_port()
         process = subprocess.Popen(
-            [sys.executable, "-m", "sdload.mock_server", "--port", str(port), "--method", method, "--k", str(k),
-             "--time-scale", str(time_scale), "--flip-prob", str(flip_prob), "--flip-min-batch", str(flip_min_batch)],
-            cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            [
+                sys.executable,
+                "-m",
+                "sdload.mock_server",
+                "--port",
+                str(port),
+                "--method",
+                method,
+                "--k",
+                str(k),
+                "--time-scale",
+                str(time_scale),
+                "--flip-prob",
+                str(flip_prob),
+                "--flip-min-batch",
+                str(flip_min_batch),
+            ],
+            cwd=ROOT,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
         processes.append(process)
         deadline = time.time() + 20
         while time.time() < deadline:

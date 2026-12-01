@@ -11,6 +11,7 @@ keeps the difference.
 """
 
 import re
+from typing import Any
 
 PREFIX = "vllm:spec_decode_"
 COUNTERS = {
@@ -23,7 +24,7 @@ LINE = re.compile(r"^([a-zA-Z_:][a-zA-Z0-9_:]*)(\{[^}]*\})?\s+([-+0-9.eEinfNa]+)
 LABEL = re.compile(r'(\w+)="((?:[^"\\]|\\.)*)"')
 
 
-def parse_prometheus(text: str) -> list[tuple[str, dict, float]]:
+def parse_prometheus(text: str) -> list[tuple[str, dict[str, str], float]]:
     """Every sample as (name, labels, value). Comment lines are skipped."""
     samples = []
     for line in text.splitlines():
@@ -38,10 +39,10 @@ def parse_prometheus(text: str) -> list[tuple[str, dict, float]]:
     return samples
 
 
-def spec_counters(text: str) -> dict | None:
+def spec_counters(text: str) -> dict[str, Any] | None:
     """The speculative-decoding counters, summed over engines. None if the page has none."""
     found = False
-    totals = {key: 0.0 for key in COUNTERS}
+    totals: dict[str, Any] = dict.fromkeys(COUNTERS, 0.0)
     positions: dict[int, float] = {}
     for name, labels, value in parse_prometheus(text):
         if not name.startswith(PREFIX):
@@ -60,21 +61,20 @@ def spec_counters(text: str) -> dict | None:
     return totals
 
 
-def counter_delta(before: dict | None, after: dict | None) -> dict | None:
+def counter_delta(before: dict[str, Any] | None, after: dict[str, Any] | None) -> dict[str, Any] | None:
     """What a run added to the counters."""
     if after is None:
         return None
-    before = before or {key: 0.0 for key in COUNTERS} | {"accepted_per_position": []}
-    delta = {key: int(round(after[key] - before[key])) for key in COUNTERS}
-    old = before["accepted_per_position"]
+    base: dict[str, Any] = before or (dict.fromkeys(COUNTERS, 0.0) | {"accepted_per_position": []})
+    delta: dict[str, Any] = {key: round(after[key] - base[key]) for key in COUNTERS}
+    old = base["accepted_per_position"]
     delta["accepted_per_position"] = [
-        int(round(value - (old[i] if i < len(old) else 0.0)))
-        for i, value in enumerate(after["accepted_per_position"])
+        round(value - (old[i] if i < len(old) else 0.0)) for i, value in enumerate(after["accepted_per_position"])
     ]
     return delta
 
 
-def acceptance(delta: dict | None) -> dict | None:
+def acceptance(delta: dict[str, Any] | None) -> dict[str, Any] | None:
     """Acceptance rate, mean acceptance length and the rate at every draft position.
 
     Acceptance rate = accepted draft tokens / drafted tokens.
@@ -98,9 +98,9 @@ KV_CACHE = re.compile(r"GPU KV cache size:\s*([\d,]+)\s*tokens")
 MAX_CONCURRENCY = re.compile(r"Maximum concurrency for ([\d,]+) tokens per request:\s*([\d.]+)x")
 
 
-def server_log_facts(log_text: str) -> dict:
+def server_log_facts(log_text: str) -> dict[str, Any]:
     """Facts vLLM prints at start: KV cache size and how many full-length requests fit."""
-    facts = {}
+    facts: dict[str, Any] = {}
     kv = KV_CACHE.findall(log_text)
     if kv:
         facts["kv_cache_tokens"] = int(kv[-1].replace(",", ""))

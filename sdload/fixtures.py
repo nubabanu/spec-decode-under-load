@@ -52,9 +52,16 @@ def make(target: Path) -> None:
     (spider / "dev.json").write_text(json.dumps(dev, indent=1), encoding="utf-8")
     mtbench = target / "mtbench"
     mtbench.mkdir(parents=True, exist_ok=True)
-    lines = [json.dumps({"question_id": 81 + i, "category": CHAT[i % len(CHAT)],
-                         "turns": [f"Made-up chat prompt number {i} about {CHAT[i % len(CHAT)]}.", "Again."]})
-             for i in range(16)]
+    lines = [
+        json.dumps(
+            {
+                "question_id": 81 + i,
+                "category": CHAT[i % len(CHAT)],
+                "turns": [f"Made-up chat prompt number {i} about {CHAT[i % len(CHAT)]}.", "Again."],
+            }
+        )
+        for i in range(16)
+    ]
     (mtbench / "question.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

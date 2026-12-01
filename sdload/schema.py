@@ -3,6 +3,8 @@
 One result file holds one run: one server configuration, one workload, one load level.
 """
 
+from typing import Any
+
 SCHEMA_VERSION = 1
 
 RUN_FIELDS = {
@@ -42,7 +44,7 @@ class SchemaError(ValueError):
     pass
 
 
-def _check_fields(document: dict, fields: dict, where: str) -> None:
+def _check_fields(document: Any, fields: dict[str, Any], where: str) -> None:
     if not isinstance(document, dict):
         raise SchemaError(f"{where} must be an object")
     for name, kind in fields.items():
@@ -58,7 +60,7 @@ def _check_fields(document: dict, fields: dict, where: str) -> None:
             raise SchemaError(f"{where}.{name} has type {type(value).__name__}")
 
 
-def validate_run(document: dict) -> dict:
+def validate_run(document: dict[str, Any]) -> dict[str, Any]:
     """Raise SchemaError if the document is not a complete result file. Returns it unchanged."""
     _check_fields(document, RUN_FIELDS, "run")
     if document["schema_version"] != SCHEMA_VERSION:
@@ -79,10 +81,15 @@ def validate_run(document: dict) -> dict:
         if record["id"] in seen:
             raise SchemaError(f"request id {record['id']} appears twice")
         seen.add(record["id"])
-        if record["token_ids"] is not None and record["completion_tokens"] is not None \
-                and len(record["token_ids"]) != record["completion_tokens"]:
-            raise SchemaError(f"request {record['id']}: {len(record['token_ids'])} token ids "
-                              f"but completion_tokens is {record['completion_tokens']}")
+        if (
+            record["token_ids"] is not None
+            and record["completion_tokens"] is not None
+            and len(record["token_ids"]) != record["completion_tokens"]
+        ):
+            raise SchemaError(
+                f"request {record['id']}: {len(record['token_ids'])} token ids "
+                f"but completion_tokens is {record['completion_tokens']}"
+            )
         if record["t_end"] < record["t_start"]:
             raise SchemaError(f"request {record['id']} ends before it starts")
     counters = document["spec_counters"]

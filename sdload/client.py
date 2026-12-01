@@ -10,18 +10,19 @@ request ends, the next one starts (a closed loop, like `vllm bench serve
 import asyncio
 import json
 import time
+from collections.abc import AsyncIterator, Callable, Iterator
+from typing import Any
 
 
 class HttpError(Exception):
     pass
 
 
-async def _open(host: str, port: int, method: str, path: str, body: bytes | None, accept: str):
+async def _open(
+    host: str, port: int, method: str, path: str, body: bytes | None, accept: str
+) -> tuple[int, dict[str, str], asyncio.StreamReader, asyncio.StreamWriter]:
     reader, writer = await asyncio.open_connection(host, port)
-    head = (
-        f"{method} {path} HTTP/1.1\r\nHost: {host}:{port}\r\nAccept: {accept}\r\n"
-        "Connection: close\r\n"
-    )
+    head = f"{method} {path} HTTP/1.1\r\nHost: {host}:{port}\r\nAccept: {accept}\r\nConnection: close\r\n"
     if body is not None:
         head += f"Content-Type: application/json\r\nContent-Length: {len(body)}\r\n"
     writer.write(head.encode() + b"\r\n" + (body or b""))
@@ -42,7 +43,7 @@ async def _open(host: str, port: int, method: str, path: str, body: bytes | None
     return status, headers, reader, writer
 
 
-async def _body_pieces(headers: dict, reader: asyncio.StreamReader):
+async def _body_pieces(headers: dict[str, str], reader: asyncio.StreamReader) -> AsyncIterator[bytes]:
     """Yield the body as it arrives, for chunked, sized or close-delimited responses."""
     if headers.get("transfer-encoding", "").lower() == "chunked":
         while True:
@@ -72,9 +73,12 @@ async def _body_pieces(headers: dict, reader: asyncio.StreamReader):
             yield data
 
 
-async def fetch(host: str, port: int, path: str, payload: dict | None = None, timeout: float = 30.0) -> tuple[int, bytes]:
+async def fetch(
+    host: str, port: int, path: str, payload: dict[str, Any] | None = None, timeout: float = 30.0
+) -> tuple[int, bytes]:
     """One plain request. GET without payload, POST with a JSON payload."""
-    async def run():
+
+    async def run() -> tuple[int, bytes]:
         body = None if payload is None else json.dumps(payload).encode()
         status, headers, reader, writer = await _open(host, port, "GET" if body is None else "POST", path, body, "*/*")
         try:
@@ -82,10 +86,11 @@ async def fetch(host: str, port: int, path: str, payload: dict | None = None, ti
         finally:
             writer.close()
         return status, data
+
     return await asyncio.wait_for(run(), timeout)
 
 
-def _events(buffer: bytearray):
+def _events(buffer: bytearray) -> Iterator[str]:
     """Take complete server-sent events out of the buffer and yield their data lines."""
     while True:
         cut = buffer.find(b"\n\n")
@@ -98,16 +103,23 @@ def _events(buffer: bytearray):
                 yield line[5:].strip().decode("utf-8")
 
 
-async def stream_completion(host: str, port: int, payload: dict, timeout: float) -> dict:
+async def stream_completion(host: str, port: int, payload: dict[str, Any], timeout: float) -> dict[str, Any]:
     """Send one streaming completion and record what came back and when."""
-    record = {
-        "ttft": None, "latency": None, "chunk_times": [], "chunk_tokens": [], "text": "",
-        "token_ids": None, "finish_reason": None, "prompt_tokens": None,
-        "completion_tokens": None, "error": None,
+    record: dict[str, Any] = {
+        "ttft": None,
+        "latency": None,
+        "chunk_times": [],
+        "chunk_tokens": [],
+        "text": "",
+        "token_ids": None,
+        "finish_reason": None,
+        "prompt_tokens": None,
+        "completion_tokens": None,
+        "error": None,
     }
     start = time.perf_counter()
 
-    async def run():
+    async def run() -> None:
         body = json.dumps(payload).encode()
         status, headers, reader, writer = await _open(host, port, "POST", "/v1/completions", body, "text/event-stream")
         try:
@@ -120,10 +132,10 @@ async def stream_completion(host: str, port: int, payload: dict, timeout: float)
             saw_token_ids = False
             async for piece in _body_pieces(headers, reader):
                 buffer.extend(piece)
-                for data in _events(buffer):
-                    if data == "[DONE]":
+                for event_data in _events(buffer):
+                    if event_data == "[DONE]":
                         continue
-                    message = json.loads(data)
+                    message = json.loads(event_data)
                     if message.get("usage"):
                         record["prompt_tokens"] = message["usage"].get("prompt_tokens")
                         record["completion_tokens"] = message["usage"].get("completion_tokens")
@@ -157,9 +169,10 @@ async def stream_completion(host: str, port: int, payload: dict, timeout: float)
     return record
 
 
-def completion_payload(request: dict, model: str, stop_token_ids: list[int] | None, seed: int,
-                       temperature: float) -> dict:
-    payload = {
+def completion_payload(
+    request: dict[str, Any], model: str, stop_token_ids: list[int] | None, seed: int, temperature: float
+) -> dict[str, Any]:
+    payload: dict[str, Any] = {
         "model": model,
         "prompt": request["prompt"],
         "max_tokens": request["max_tokens"],
@@ -174,18 +187,27 @@ def completion_payload(request: dict, model: str, stop_token_ids: list[int] | No
     return payload
 
 
-async def run_load(host: str, port: int, requests: list[dict], concurrency: int, model: str,
-                   stop_token_ids: list[int] | None, seed: int, temperature: float,
-                   request_timeout: float = 900.0, progress=None) -> tuple[list[dict], float]:
+async def run_load(
+    host: str,
+    port: int,
+    requests: list[dict[str, Any]],
+    concurrency: int,
+    model: str,
+    stop_token_ids: list[int] | None,
+    seed: int,
+    temperature: float,
+    request_timeout: float = 900.0,
+    progress: Callable[[int, int], None] | None = None,
+) -> tuple[list[dict[str, Any]], float]:
     """Send every request with `concurrency` in flight. Returns the records in request order and the wall time."""
-    queue: asyncio.Queue = asyncio.Queue()
+    queue: asyncio.Queue[tuple[int, dict[str, Any]]] = asyncio.Queue()
     for index, request in enumerate(requests):
         queue.put_nowait((index, request))
-    results: list[dict | None] = [None] * len(requests)
+    results: list[dict[str, Any] | None] = [None] * len(requests)
     run_start = time.perf_counter()
     done = 0
 
-    async def worker():
+    async def worker() -> None:
         nonlocal done
         while True:
             try:
@@ -209,7 +231,7 @@ async def run_load(host: str, port: int, requests: list[dict], concurrency: int,
     return [r for r in results if r is not None], wall
 
 
-async def wait_healthy(host: str, port: int, timeout: float, is_alive=lambda: True) -> float:
+async def wait_healthy(host: str, port: int, timeout: float, is_alive: Callable[[], bool] = lambda: True) -> float:
     """Wait until GET /health answers 200. Returns the seconds waited."""
     start = time.perf_counter()
     while time.perf_counter() - start < timeout:
@@ -219,7 +241,7 @@ async def wait_healthy(host: str, port: int, timeout: float, is_alive=lambda: Tr
             status, _ = await fetch(host, port, "/health", timeout=5)
             if status == 200:
                 return time.perf_counter() - start
-        except (OSError, asyncio.TimeoutError, HttpError):
+        except (OSError, TimeoutError, HttpError):
             pass
         await asyncio.sleep(2)
     raise TimeoutError(f"server not healthy after {timeout:.0f} s")

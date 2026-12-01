@@ -18,6 +18,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 from sdload import client, matrix, metrics, settings
 from sdload.budget import Budget
@@ -29,39 +30,41 @@ HOST = "127.0.0.1"
 
 
 def now_text() -> str:
-    return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def say(message: str) -> None:
-    print(f"[{dt.datetime.now().strftime('%H:%M:%S')}] {message}", flush=True)
+    print(f"[{dt.datetime.now(dt.UTC).strftime('%H:%M:%S')}] {message}", flush=True)
 
 
-def write_json(path: Path, document) -> None:
+def write_json(path: Path, document: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(json.dumps(document, separators=(",", ":")), encoding="utf-8")
     temporary.replace(path)
 
 
-def log_event(results: Path, **event) -> None:
+def log_event(results: Path, **event: Any) -> None:
     with open(results / "timeline.jsonl", "a", encoding="utf-8") as handle:
         handle.write(json.dumps({"time": now_text(), **event}) + "\n")
 
 
-# ---- workloads -------------------------------------------------------------------
-
-def tokenizer_for(engine: str, family: str):
+def tokenizer_for(engine: str, family: str) -> Any:
     if engine == "mock":
-        from sdload.toytokenizer import ToyTokenizer
+        from sdload.toytokenizer import ToyTokenizer  # noqa: PLC0415
+
         return ToyTokenizer()
-    from transformers import AutoTokenizer  # installed with vLLM on the GPU machine
+    from transformers import AutoTokenizer  # noqa: PLC0415
+
     model = settings.TARGET if family == "qwen3" else settings.LLAMA_TARGET
     return AutoTokenizer.from_pretrained(model["id"], revision=model["revision"])
 
 
-def prepare_workloads(results: Path, data: Path, engine: str, families: set, limit: int | None) -> dict:
+def prepare_workloads(
+    results: Path, data: Path, engine: str, families: set[str], limit: int | None
+) -> dict[str, dict[str, Any]]:
     """Build the workload files once, then always read them back from disk."""
-    workloads = {}
+    workloads: dict[str, dict[str, Any]] = {}
     for family in sorted(families):
         names = matrix.QWEN_WORKLOADS if family == "qwen3" else ["mtbench"]
         tokenizer = None
@@ -72,22 +75,32 @@ def prepare_workloads(results: Path, data: Path, engine: str, families: set, lim
                 tokenizer = tokenizer or tokenizer_for(engine, family)
                 if name == "spider":
                     items = load_spider(data / "spider")
-                    workload = build_workload(file_name, items, settings.SPIDER_MAX_TOKENS,
-                                              "Spider dev set (xlangai/spider, data/spider.zip)", tokenizer, limit)
+                    workload = build_workload(
+                        file_name,
+                        items,
+                        settings.SPIDER_MAX_TOKENS,
+                        "Spider dev set (xlangai/spider, data/spider.zip)",
+                        tokenizer,
+                        limit,
+                    )
                 else:
                     items = load_mtbench(data / "mtbench" / "question.jsonl")
-                    workload = build_workload(file_name, items, settings.CHAT_MAX_TOKENS,
-                                              "MT-Bench first turns (lm-sys/FastChat)", tokenizer, limit)
+                    workload = build_workload(
+                        file_name,
+                        items,
+                        settings.CHAT_MAX_TOKENS,
+                        "MT-Bench first turns (lm-sys/FastChat)",
+                        tokenizer,
+                        limit,
+                    )
                 save_workload(workload, path)
                 say(f"built workload {file_name}: {len(workload['items'])} prompts")
             workloads[file_name] = load_workload(path)
     return workloads
 
 
-# ---- servers ---------------------------------------------------------------------
-
 class Server:
-    def __init__(self, config: matrix.ServerConfig, engine: str, results: Path, port: int, time_scale: float):
+    def __init__(self, config: matrix.ServerConfig, engine: str, results: Path, port: int, time_scale: float) -> None:
         self.config = config
         self.engine = engine
         self.port = port
@@ -96,7 +109,7 @@ class Server:
             self.command = matrix.vllm_command(config, port)
         else:
             self.command = matrix.mock_command(config, port, sys.executable, time_scale)
-        self.process = None
+        self.process: subprocess.Popen[bytes] | None = None
 
     def start(self) -> None:
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -104,13 +117,23 @@ class Server:
         env.update(self.config.env)
         if self.engine == "vllm":
             env.setdefault("HF_HUB_OFFLINE", "1")  # everything was downloaded in setup
-        log = open(self.log_path, "a", encoding="utf-8")
-        log.write(f"\n=== {now_text()} {' '.join(self.command)}\n")
-        log.flush()
-        kwargs = {"start_new_session": True} if os.name == "posix" else {
-            "creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
-        self.process = subprocess.Popen(self.command, stdout=log, stderr=subprocess.STDOUT, env=env,
-                                        cwd=Path(__file__).resolve().parent.parent, **kwargs)
+        with open(self.log_path, "a", encoding="utf-8") as header:
+            header.write(f"\n=== {now_text()} {' '.join(self.command)}\n")
+        log = open(self.log_path, "ab")  # noqa: SIM115
+        kwargs: dict[str, Any] = (
+            {"start_new_session": True}
+            if os.name == "posix"
+            else {"creationflags": getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)}
+        )
+        self.process = subprocess.Popen(
+            self.command,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            env=env,
+            cwd=Path(__file__).resolve().parent.parent,
+            **kwargs,
+        )
+        log.close()
 
     def alive(self) -> bool:
         return self.process is not None and self.process.poll() is None
@@ -119,15 +142,17 @@ class Server:
         if self.process is None:
             return None
         if self.alive():
-            if os.name == "posix":
-                os.killpg(self.process.pid, signal.SIGTERM)
+            killpg = getattr(os, "killpg", None)
+            sigkill = getattr(signal, "SIGKILL", signal.SIGTERM)
+            if os.name == "posix" and killpg is not None:
+                killpg(self.process.pid, signal.SIGTERM)
             else:
                 self.process.terminate()
             try:
                 self.process.wait(timeout=60)
             except subprocess.TimeoutExpired:
-                if os.name == "posix":
-                    os.killpg(self.process.pid, signal.SIGKILL)
+                if os.name == "posix" and killpg is not None:
+                    killpg(self.process.pid, sigkill)
                 else:
                     self.process.kill()
                 self.process.wait(timeout=30)
@@ -146,8 +171,13 @@ def wait_for_gpu_memory_release(limit_mib: int = 1500, timeout: float = 120) -> 
     start = time.time()
     while time.time() - start < timeout:
         try:
-            out = subprocess.run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
-                                 capture_output=True, text=True, timeout=20).stdout
+            out = subprocess.run(
+                ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
+                check=False,
+                capture_output=True,
+                text=True,
+                timeout=20,
+            ).stdout
             if out.strip() and max(int(v) for v in out.split()) < limit_mib:
                 return
         except (OSError, ValueError, subprocess.TimeoutExpired):
@@ -156,17 +186,15 @@ def wait_for_gpu_memory_release(limit_mib: int = 1500, timeout: float = 120) -> 
     say(f"warning: GPU memory still above {limit_mib} MiB after {timeout:.0f} s")
 
 
-async def scrape_spec_counters(port: int) -> dict | None:
+async def scrape_spec_counters(port: int) -> dict[str, Any] | None:
     try:
         status, body = await client.fetch(HOST, port, "/metrics", timeout=30)
-    except (OSError, asyncio.TimeoutError, client.HttpError):
+    except (OSError, TimeoutError, client.HttpError):
         return None
     if status != 200:
         return None
     return metrics.spec_counters(body.decode("utf-8", errors="replace"))
 
-
-# ---- one run -----------------------------------------------------------------------
 
 def run_path(results: Path, run_id: str) -> Path:
     return results / "runs" / f"{run_id}.json"
@@ -183,31 +211,53 @@ def run_is_done(results: Path, run_id: str) -> bool:
         return False
 
 
-async def measure(server: Server, workload: dict, concurrency: int, results: Path, versions: dict,
-                  timeout: float, estimate: float, correction: float) -> dict:
+async def measure(
+    server: Server,
+    workload: dict[str, Any],
+    concurrency: int,
+    versions: dict[str, Any],
+    timeout: float,
+    estimate: float,
+    correction: float,
+) -> dict[str, Any]:
     config = server.config
     requests = requests_for(workload, concurrency)
     before = await scrape_spec_counters(server.port)
     started = now_text()
     last_report = [time.time()]
 
-    def progress(done, total):
+    def progress(done: int, total: int) -> None:
         if time.time() - last_report[0] > 30 or done == total:
             last_report[0] = time.time()
             say(f"    {done}/{total} requests")
 
     records, wall = await asyncio.wait_for(
-        client.run_load(HOST, server.port, requests, concurrency, settings.SERVED_MODEL_NAME,
-                        config.stop_token_ids(), settings.SEED, settings.TEMPERATURE, progress=progress),
-        timeout)
+        client.run_load(
+            HOST,
+            server.port,
+            requests,
+            concurrency,
+            settings.SERVED_MODEL_NAME,
+            config.stop_token_ids(),
+            settings.SEED,
+            settings.TEMPERATURE,
+            progress=progress,
+        ),
+        timeout,
+    )
     after = await scrape_spec_counters(server.port)
     document = {
         "schema_version": SCHEMA_VERSION,
         "run_id": matrix.run_id(config, workload_base(workload["name"]), concurrency),
         "engine": server.engine,
         "server": config.describe() | {"command": server.command},
-        "workload": {"name": workload["name"], "max_tokens": workload["max_tokens"],
-                     "prompts": len(workload["items"]), "requests": len(requests), "source": workload["source"]},
+        "workload": {
+            "name": workload["name"],
+            "max_tokens": workload["max_tokens"],
+            "prompts": len(workload["items"]),
+            "requests": len(requests),
+            "source": workload["source"],
+        },
         "concurrency": concurrency,
         "started_at": started,
         "finished_at": now_text(),
@@ -222,14 +272,12 @@ async def measure(server: Server, workload: dict, concurrency: int, results: Pat
 
 
 def workload_base(name: str) -> str:
-    return name.split("-")[0]
+    return name.split("-", maxsplit=1)[0]
 
 
-# ---- mismatch diagnosis -------------------------------------------------------------
-
-def collect_divergences(results: Path, precision: str, family: str, limit: int = 2000) -> list[dict]:
+def collect_divergences(results: Path, precision: str, family: str, limit: int = 2000) -> list[dict[str, Any]]:
     """Every place where a run of this precision left the baseline, with the shared prefix."""
-    runs = {}
+    runs: dict[str, dict[str, Any]] = {}
     for path in sorted((results / "runs").glob("*.json")):
         document = json.loads(path.read_text(encoding="utf-8"))
         server = document["server"]
@@ -251,7 +299,8 @@ def collect_divergences(results: Path, precision: str, family: str, limit: int =
         base = runs.get(f"{baseline_name}__{workload}__{load}")
         if base is not None:
             pairs.append((base, document))
-    found, seen = [], set()
+    found: list[dict[str, Any]] = []
+    seen: set[tuple[Any, tuple[Any, ...]]] = set()
     for base, document in pairs:
         run_id = document["run_id"]
         workload = run_id.split("__")[1]
@@ -266,16 +315,25 @@ def collect_divergences(results: Path, precision: str, family: str, limit: int =
             if key in seen or divergence["token_a"] is None or divergence["token_b"] is None:
                 continue
             seen.add(key)
-            found.append({"run_a": base["run_id"], "run_b": run_id, "id": divergence["id"],
-                          "item_id": record["item_id"], "workload": workload, "position": position,
-                          "prefix": record["token_ids"][:position],
-                          "token_a": divergence["token_a"], "token_b": divergence["token_b"]})
+            found.append(
+                {
+                    "run_a": base["run_id"],
+                    "run_b": run_id,
+                    "id": divergence["id"],
+                    "item_id": record["item_id"],
+                    "workload": workload,
+                    "position": position,
+                    "prefix": record["token_ids"][:position],
+                    "token_a": divergence["token_a"],
+                    "token_b": divergence["token_b"],
+                }
+            )
             if len(found) >= limit:
                 return found
     return found
 
 
-async def diagnose(server: Server, workloads: dict, results: Path) -> None:
+async def diagnose(server: Server, workloads: dict[str, dict[str, Any]], results: Path) -> None:
     """Ask the baseline how close its top two tokens were where the outputs split."""
     config = server.config
     divergences = collect_divergences(results, config.precision, config.family)
@@ -289,21 +347,30 @@ async def diagnose(server: Server, workloads: dict, results: Path) -> None:
         item = items[divergence["item_id"]]
         if item["prompt_token_ids"] is None:
             continue
-        payload = {"model": settings.SERVED_MODEL_NAME, "prompt": item["prompt_token_ids"] + divergence["prefix"],
-                   "max_tokens": 1, "temperature": 0.0, "seed": settings.SEED, "logprobs": 20,
-                   "return_tokens_as_token_ids": True, "return_token_ids": True}
+        payload = {
+            "model": settings.SERVED_MODEL_NAME,
+            "prompt": item["prompt_token_ids"] + divergence["prefix"],
+            "max_tokens": 1,
+            "temperature": 0.0,
+            "seed": settings.SEED,
+            "logprobs": 20,
+            "return_tokens_as_token_ids": True,
+            "return_token_ids": True,
+        }
         try:
             status, body = await client.fetch(HOST, server.port, "/v1/completions", payload, timeout=120)
             answer = json.loads(body) if status == 200 else {"error": f"HTTP {status}"}
-        except (OSError, asyncio.TimeoutError, client.HttpError, json.JSONDecodeError) as error:
+        except (OSError, TimeoutError, client.HttpError, json.JSONDecodeError) as error:
             answer = {"error": str(error)}
         answers.append(divergence_summary(divergence, answer))
     write_json(results / "diagnose" / f"{config.name}.json", {"server": config.name, "items": answers})
 
 
-def divergence_summary(divergence: dict, answer: dict) -> dict:
+def divergence_summary(divergence: dict[str, Any], answer: dict[str, Any]) -> dict[str, Any]:
     """The logprobs of both tokens at the split, if the answer has them."""
-    out = {key: divergence[key] for key in ("run_a", "run_b", "id", "workload", "position", "token_a", "token_b")}
+    out: dict[str, Any] = {
+        key: divergence[key] for key in ("run_a", "run_b", "id", "workload", "position", "token_a", "token_b")
+    }
     out["error"] = answer.get("error")
     try:
         top = answer["choices"][0]["logprobs"]["top_logprobs"][0]
@@ -324,9 +391,9 @@ def divergence_summary(divergence: dict, answer: dict) -> dict:
     return out
 
 
-# ---- the whole matrix ---------------------------------------------------------------
-
-def server_plan(config: matrix.ServerConfig, results: Path, workloads: dict) -> list:
+def server_plan(
+    config: matrix.ServerConfig, results: Path, workloads: dict[str, dict[str, Any]]
+) -> list[tuple[str, str, int, float, bool]]:
     plan = []
     for workload_name, concurrency in config.runs:
         key = matrix.workload_file_name(workload_name, config.family)
@@ -339,7 +406,17 @@ def server_plan(config: matrix.ServerConfig, results: Path, workloads: dict) -> 
     return plan
 
 
-async def run_config(config, engine, results, workloads, budget, versions, port, time_scale, first) -> bool:
+async def run_config(
+    config: matrix.ServerConfig,
+    engine: str,
+    results: Path,
+    workloads: dict[str, dict[str, Any]],
+    budget: Budget,
+    versions: dict[str, Any],
+    port: int,
+    time_scale: float,
+    first: bool,
+) -> bool:
     plan = server_plan(config, results, workloads)
     todo = [step for step in plan if not step[4]]
     if not todo and not config.diagnose:
@@ -347,14 +424,16 @@ async def run_config(config, engine, results, workloads, budget, versions, port,
         return first
     start_estimate = matrix.estimate_start_minutes(config, first)
     total = start_estimate + sum(step[3] for step in todo)
-    say(f"NEXT {config.name} ({config.tier}): about {budget.corrected(total):.0f} min for {len(todo)} runs, "
-        f"{budget.minutes_left():.0f} min left before the reserve")
+    say(
+        f"NEXT {config.name} ({config.tier}): about {budget.corrected(total):.0f} min for {len(todo)} runs, "
+        f"{budget.minutes_left():.0f} min left before the reserve"
+    )
     if not budget.can_start(start_estimate + (todo[0][3] if todo else 1.0)):
         say(f"  skipped: not enough time left for {config.name}")
         log_event(results, step=config.name, status="skipped", reason="budget")
         return first
     server = Server(config, engine, results, port, time_scale)
-    status = {"config": config.describe(), "command": server.command, "started_at": now_text()}
+    status: dict[str, Any] = {"config": config.describe(), "command": server.command, "started_at": now_text()}
     began = time.time()
     server.start()
     try:
@@ -365,16 +444,24 @@ async def run_config(config, engine, results, workloads, budget, versions, port,
         await warm_up(server, workloads[todo[0][1]] if todo else next(iter(workloads.values())))
         for run_id, key, concurrency, estimate, _ in todo:
             if not budget.can_start(estimate):
-                say(f"  skip {run_id}: about {budget.corrected(estimate):.1f} min, "
-                    f"{budget.minutes_left():.0f} min left")
+                say(
+                    f"  skip {run_id}: about {budget.corrected(estimate):.1f} min, {budget.minutes_left():.0f} min left"
+                )
                 log_event(results, step=run_id, status="skipped", reason="budget")
                 continue
             say(f"  RUN {run_id}: about {budget.corrected(estimate):.1f} min")
             run_began = time.time()
             try:
-                document = await measure(server, workloads[key], concurrency, results, versions,
-                                         budget.timeout_seconds(estimate), estimate, budget.correction())
-            except (asyncio.TimeoutError, SchemaError, RuntimeError) as error:
+                document = await measure(
+                    server,
+                    workloads[key],
+                    concurrency,
+                    versions,
+                    budget.timeout_seconds(estimate),
+                    estimate,
+                    budget.correction(),
+                )
+            except (TimeoutError, SchemaError, RuntimeError) as error:
                 say(f"  FAILED {run_id}: {type(error).__name__}: {error}")
                 log_event(results, step=run_id, status="failed", error=str(error))
                 if not server.alive():
@@ -385,8 +472,10 @@ async def run_config(config, engine, results, workloads, budget, versions, port,
             write_json(run_path(results, run_id), document)
             errors = sum(1 for r in document["requests"] if r["error"])
             tokens = sum(r["completion_tokens"] or 0 for r in document["requests"])
-            say(f"  done {run_id} in {minutes:.1f} min: {tokens / document['wall_seconds']:.0f} output tokens/s, "
-                f"{errors} failed requests")
+            say(
+                f"  done {run_id} in {minutes:.1f} min: {tokens / document['wall_seconds']:.0f} output tokens/s, "
+                f"{errors} failed requests"
+            )
             log_event(results, step=run_id, status="done", minutes=minutes, estimate=estimate)
         if config.diagnose:
             await diagnose(server, workloads, results)
@@ -405,14 +494,23 @@ async def run_config(config, engine, results, workloads, budget, versions, port,
     return False
 
 
-async def warm_up(server: Server, workload: dict) -> None:
+async def warm_up(server: Server, workload: dict[str, Any]) -> None:
     """A few short requests so that lazy start-up work does not land in the first measurement."""
     requests = [dict(r, max_tokens=16) for r in requests_for(workload, 1)[:8]]
-    await client.run_load(HOST, server.port, requests, 8, settings.SERVED_MODEL_NAME,
-                          server.config.stop_token_ids(), settings.SEED, settings.TEMPERATURE, request_timeout=300)
+    await client.run_load(
+        HOST,
+        server.port,
+        requests,
+        8,
+        settings.SERVED_MODEL_NAME,
+        server.config.stop_token_ids(),
+        settings.SEED,
+        settings.TEMPERATURE,
+        request_timeout=300,
+    )
 
 
-def print_plan(configs, prompts: dict) -> float:
+def print_plan(configs: list[matrix.ServerConfig], prompts: dict[str, int]) -> float:
     total = 0.0
     first = True
     for config in configs:
@@ -421,13 +519,16 @@ def print_plan(configs, prompts: dict) -> float:
         runs = [(w, c, matrix.estimate_run_minutes(config, w, prompts.get(w, 80), c)) for w, c in config.runs]
         minutes = start + sum(r[2] for r in runs)
         total += minutes
-        print(f"{config.name:28s} {config.tier:6s} {minutes:6.1f} min  (start {start:.0f}, "
-              + ", ".join(f"{w} c{c} {m:.1f}" for w, c, m in runs) + ")")
+        print(
+            f"{config.name:28s} {config.tier:6s} {minutes:6.1f} min  (start {start:.0f}, "
+            + ", ".join(f"{w} c{c} {m:.1f}" for w, c, m in runs)
+            + ")"
+        )
     print(f"{'total':28s} {'':6s} {total:6.1f} min = {total / 60:.2f} h")
     return total
 
 
-def main(argv=None) -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--engine", choices=["vllm", "mock"], default="vllm")
     parser.add_argument("--results", type=Path, default=Path("results/h100"))
@@ -468,14 +569,19 @@ def main(argv=None) -> None:
     versions = json.loads(env_path.read_text(encoding="utf-8")).get("versions", {}) if env_path.exists() else {}
     families = {c.family for c in configs}
     workloads = prepare_workloads(results, args.data, args.engine, families, args.limit)
-    say(f"deadline {dt.datetime.fromtimestamp(deadline).strftime('%H:%M')}, "
-        f"{budget.minutes_left():.0f} min of work before the reserve of {args.reserve_minutes:.0f} min")
+    say(
+        f"deadline {dt.datetime.fromtimestamp(deadline, tz=dt.UTC).strftime('%H:%M')} UTC, "
+        f"{budget.minutes_left():.0f} min of work before the reserve of {args.reserve_minutes:.0f} min"
+    )
     log_event(results, step="runner", status="start", deadline=deadline)
 
     first = True
     for config in configs:
-        first = asyncio.run(run_config(config, args.engine, results, workloads, budget, versions,
-                                       args.port, args.mock_time_scale, first))
+        first = asyncio.run(
+            run_config(
+                config, args.engine, results, workloads, budget, versions, args.port, args.mock_time_scale, first
+            )
+        )
     log_event(results, step="runner", status="end")
     say("matrix finished")
 

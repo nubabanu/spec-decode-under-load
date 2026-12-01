@@ -1,3 +1,65 @@
+[project]
+name = "spec-decode-under-load"
+version = "0.1.0"
+description = "When speculative decoding stops paying under concurrent vLLM load across n-gram, draft-model, and EAGLE-3 drafters."
+requires-python = ">=3.12"
+license = { text = "MIT" }
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RET", "ARG", "ERA", "PL", "RUF", "C90", "DTZ"]
+ignore = ["PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "RUF001", "SIM905"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 18
+
+[tool.mypy]
+strict = true
+files = ["sdload", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["huggingface_hub", "huggingface_hub.*", "transformers", "transformers.*"]
+ignore_missing_imports = true
+
+[tool.vulture]
+min_confidence = 80
+paths = ["sdload", "tests"]
+
+[tool.importlinter]
+root_packages = ["sdload"]
+
+[[tool.importlinter.contracts]]
+name = "CLI runners sit above tokenizer/workload/matrix orchestration and zero-import leaf primitives"
+type = "layers"
+containers = ["sdload"]
+layers = [
+    "smoke",
+    "runner | analyze | score | envinfo | fetch",
+    "toytokenizer",
+    "workloads | matrix | budget",
+    "settings | stats | cost | sql | schema | metrics | compare | svgplot | client | fixtures | mock_server",
+]
+
+[[tool.importlinter.contracts]]
+name = "Leaf primitives stay mutually independent"
+type = "independence"
+modules = [
+    "sdload.settings",
+    "sdload.stats",
+    "sdload.cost",
+    "sdload.sql",
+    "sdload.schema",
+    "sdload.metrics",
+    "sdload.compare",
+    "sdload.svgplot",
+    "sdload.client",
+    "sdload.fixtures",
+    "sdload.mock_server",
+]
