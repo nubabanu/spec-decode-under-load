@@ -25,7 +25,7 @@ strict = true
 files = ["sdload", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["huggingface_hub", "huggingface_hub.*", "transformers", "transformers.*"]
+module = ["huggingface_hub", "huggingface_hub.*", "torch", "torch.*", "transformers", "transformers.*"]
 ignore_missing_imports = true
 
 [tool.vulture]
