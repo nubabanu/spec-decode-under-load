@@ -58,6 +58,10 @@ jobs:
           shellcheck -S warning run/*.sh
       - name: Dry run of the whole matrix with the mock engine
         run: bash run/dry_run.sh
+      - name: Committed A100 report matches the run files
+        run: |
+          python -m sdload.analyze results/a100 --price-per-hour 0.816 --currency USD --out /tmp/a100-check
+          diff -u results/a100/report/tables.md /tmp/a100-check/tables.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dry-run-report

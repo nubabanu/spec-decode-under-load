@@ -1,0 +1,50 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='636' height='336' viewBox='0 0 636 336' role='img'><title>Mean acceptance length at 1 request in flight</title>
+<rect width='100%' height='100%' fill='#fcfcfb'/>
+<text x='12' y='22' fill='#0b0b0b' font-size='15' font-weight='600' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>Mean acceptance length at 1 request in flight</text>
+<line x1='52' x2='616' y1='290.0' y2='290.0' stroke='#e1e0d9' stroke-width='1'/>
+<text x='46' y='294.0' fill='#898781' font-size='11' text-anchor='end' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>0</text>
+<line x1='52' x2='616' y1='235.0' y2='235.0' stroke='#e1e0d9' stroke-width='1'/>
+<text x='46' y='239.0' fill='#898781' font-size='11' text-anchor='end' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>1</text>
+<line x1='52' x2='616' y1='180.0' y2='180.0' stroke='#e1e0d9' stroke-width='1'/>
+<text x='46' y='184.0' fill='#898781' font-size='11' text-anchor='end' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>2</text>
+<line x1='52' x2='616' y1='125.0' y2='125.0' stroke='#e1e0d9' stroke-width='1'/>
+<text x='46' y='129.0' fill='#898781' font-size='11' text-anchor='end' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>3</text>
+<line x1='52' x2='616' y1='70.0' y2='70.0' stroke='#e1e0d9' stroke-width='1'/>
+<text x='46' y='74.0' fill='#898781' font-size='11' text-anchor='end' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>4</text>
+<rect x='12' y='35' width='10' height='10' rx='2' fill='#2a78d6'/>
+<text x='26' y='44' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>n-gram</text>
+<rect x='82' y='35' width='10' height='10' rx='2' fill='#eb6834'/>
+<text x='96' y='44' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>Qwen3-0.6B draft</text>
+<rect x='222' y='35' width='10' height='10' rx='2' fill='#1baf7a'/>
+<text x='236' y='44' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>EAGLE-3</text>
+<path d='M100.0,290 L100.0,234.4 Q100.0,230.4 104.0,230.4 L118.0,230.4 Q122.0,230.4 122.0,234.4 L122.0,290 Z' fill='#2a78d6'><title>spider, bf16, n-gram: 1.08 tokens per step</title></path>
+<text x='111.0' y='226.4' fill='#52514e' font-size='10' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>1.08</text>
+<path d='M124.0,290 L124.0,117.2 Q124.0,113.2 128.0,113.2 L142.0,113.2 Q146.0,113.2 146.0,117.2 L146.0,290 Z' fill='#eb6834'><title>spider, bf16, Qwen3-0.6B draft: 3.22 tokens per step</title></path>
+<text x='135.0' y='109.2' fill='#52514e' font-size='10' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>3.22</text>
+<path d='M148.0,290 L148.0,173.8 Q148.0,169.8 152.0,169.8 L166.0,169.8 Q170.0,169.8 170.0,173.8 L170.0,290 Z' fill='#1baf7a'><title>spider, bf16, EAGLE-3: 2.19 tokens per step</title></path>
+<text x='159.0' y='165.8' fill='#52514e' font-size='10' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>2.19</text>
+<text x='136.0' y='308' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>spider, bf16</text>
+<path d='M232.0,290 L232.0,234.5 Q232.0,230.5 236.0,230.5 L250.0,230.5 Q254.0,230.5 254.0,234.5 L254.0,290 Z' fill='#2a78d6'><title>spider, fp8, n-gram: 1.08 tokens per step</title></path>
+<text x='243.0' y='226.5' fill='#52514e' font-size='10' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>1.08</text>
+<path d='M256.0,290 L256.0,117.2 Q256.0,113.2 260.0,113.2 L274.0,113.2 Q278.0,113.2 278.0,117.2 L278.0,290 Z' fill='#eb6834'><title>spider, fp8, Qwen3-0.6B draft: 3.21 tokens per step</title></path>
+<text x='267.0' y='109.2' fill='#52514e' font-size='10' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>3.21</text>
+<path d='M280.0,290 L280.0,173.5 Q280.0,169.5 284.0,169.5 L298.0,169.5 Q302.0,169.5 302.0,173.5 L302.0,290 Z' fill='#1baf7a'><title>spider, fp8, EAGLE-3: 2.19 tokens per step</title></path>
+<text x='291.0' y='165.5' fill='#52514e' font-size='10' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>2.19</text>
+<text x='268.0' y='308' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>spider, fp8</text>
+<path d='M364.0,290 L364.0,230.2 Q364.0,226.2 368.0,226.2 L382.0,226.2 Q386.0,226.2 386.0,230.2 L386.0,290 Z' fill='#2a78d6'><title>mtbench, bf16, n-gram: 1.16 tokens per step</title></path>
+<text x='375.0' y='222.2' fill='#52514e' font-size='10' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>1.16</text>
+<path d='M388.0,290 L388.0,145.4 Q388.0,141.4 392.0,141.4 L406.0,141.4 Q410.0,141.4 410.0,145.4 L410.0,290 Z' fill='#eb6834'><title>mtbench, bf16, Qwen3-0.6B draft: 2.70 tokens per step</title></path>
+<text x='399.0' y='137.4' fill='#52514e' font-size='10' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>2.70</text>
+<path d='M412.0,290 L412.0,167.4 Q412.0,163.4 416.0,163.4 L430.0,163.4 Q434.0,163.4 434.0,167.4 L434.0,290 Z' fill='#1baf7a'><title>mtbench, bf16, EAGLE-3: 2.30 tokens per step</title></path>
+<text x='423.0' y='159.4' fill='#52514e' font-size='10' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>2.30</text>
+<text x='400.0' y='308' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>mtbench, bf16</text>
+<path d='M496.0,290 L496.0,230.3 Q496.0,226.3 500.0,226.3 L514.0,226.3 Q518.0,226.3 518.0,230.3 L518.0,290 Z' fill='#2a78d6'><title>mtbench, fp8, n-gram: 1.16 tokens per step</title></path>
+<text x='507.0' y='222.3' fill='#52514e' font-size='10' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>1.16</text>
+<path d='M520.0,290 L520.0,146.3 Q520.0,142.3 524.0,142.3 L538.0,142.3 Q542.0,142.3 542.0,146.3 L542.0,290 Z' fill='#eb6834'><title>mtbench, fp8, Qwen3-0.6B draft: 2.69 tokens per step</title></path>
+<text x='531.0' y='138.3' fill='#52514e' font-size='10' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>2.69</text>
+<path d='M544.0,290 L544.0,167.2 Q544.0,163.2 548.0,163.2 L562.0,163.2 Q566.0,163.2 566.0,167.2 L566.0,290 Z' fill='#1baf7a'><title>mtbench, fp8, EAGLE-3: 2.30 tokens per step</title></path>
+<text x='555.0' y='159.2' fill='#52514e' font-size='10' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>2.30</text>
+<text x='532.0' y='308' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>mtbench, fp8</text>
+<line x1='52' x2='616' y1='290' y2='290' stroke='#c3c2b7' stroke-width='1'/>
+<text x='52' y='328' fill='#898781' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>tokens per step</text>
+</svg>

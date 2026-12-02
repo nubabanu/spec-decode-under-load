@@ -1,0 +1,168 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='800' height='600' viewBox='0 0 800 600' role='img'><title>Time to first token, 95th percentile, seconds</title>
+<rect width='100%' height='100%' fill='#fcfcfb'/>
+<text x='12' y='22' fill='#0b0b0b' font-size='15' font-weight='600' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>Time to first token, 95th percentile, seconds</text>
+<line x1='12' x2='28' y1='40' y2='40' stroke='#898781' stroke-width='2'/>
+<text x='32' y='44' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>no speculation</text>
+<line x1='142' x2='158' y1='40' y2='40' stroke='#2a78d6' stroke-width='2'/>
+<text x='162' y='44' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>n-gram</text>
+<line x1='216' x2='232' y1='40' y2='40' stroke='#eb6834' stroke-width='2'/>
+<text x='236' y='44' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>Qwen3-0.6B draft</text>
+<line x1='360' x2='376' y1='40' y2='40' stroke='#1baf7a' stroke-width='2'/>
+<text x='380' y='44' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>EAGLE-3</text>
+<text x='52' y='76' fill='#0b0b0b' font-size='13' font-weight='600' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>spider, bf16</text>
+<line x1='52' x2='308' y1='296.0' y2='296.0' stroke='#e1e0d9' stroke-width='1'/>
+<text x='46' y='300.0' fill='#898781' font-size='11' text-anchor='end' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>0</text>
+<line x1='52' x2='308' y1='192.0' y2='192.0' stroke='#e1e0d9' stroke-width='1'/>
+<text x='46' y='196.0' fill='#898781' font-size='11' text-anchor='end' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>2</text>
+<line x1='52' x2='308' y1='88.0' y2='88.0' stroke='#e1e0d9' stroke-width='1'/>
+<text x='46' y='92.0' fill='#898781' font-size='11' text-anchor='end' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>4</text>
+<text x='52.0' y='312' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>1</text>
+<text x='161.7' y='312' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>8</text>
+<text x='234.9' y='312' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>32</text>
+<text x='308.0' y='312' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>128</text>
+<line x1='52' x2='308' y1='296' y2='296' stroke='#c3c2b7' stroke-width='1'/>
+<text x='180.0' y='326' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>requests in flight</text>
+<path d='M52.0,291.7 L161.7,288.3 L234.9,275.1 L308.0,210.0' fill='none' stroke='#898781' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='52.0' cy='291.7' r='4' fill='#898781' stroke='#fcfcfb' stroke-width='2'><title>no speculation, 1 in flight: 0.08 s</title></circle>
+<circle cx='161.7' cy='288.3' r='4' fill='#898781' stroke='#fcfcfb' stroke-width='2'><title>no speculation, 8 in flight: 0.15 s</title></circle>
+<circle cx='234.9' cy='275.1' r='4' fill='#898781' stroke='#fcfcfb' stroke-width='2'><title>no speculation, 32 in flight: 0.4 s</title></circle>
+<circle cx='308.0' cy='210.0' r='4' fill='#898781' stroke='#fcfcfb' stroke-width='2'><title>no speculation, 128 in flight: 1.65 s</title></circle>
+<path d='M52.0,291.7 L161.7,287.8 L234.9,274.4 L308.0,209.4' fill='none' stroke='#2a78d6' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='52.0' cy='291.7' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>n-gram, 1 in flight: 0.08 s</title></circle>
+<circle cx='161.7' cy='287.8' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>n-gram, 8 in flight: 0.16 s</title></circle>
+<circle cx='234.9' cy='274.4' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>n-gram, 32 in flight: 0.42 s</title></circle>
+<circle cx='308.0' cy='209.4' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>n-gram, 128 in flight: 1.67 s</title></circle>
+<path d='M52.0,288.4 L161.7,281.3 L234.9,257.0 L308.0,150.7' fill='none' stroke='#eb6834' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='52.0' cy='288.4' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>Qwen3-0.6B draft, 1 in flight: 0.15 s</title></circle>
+<circle cx='161.7' cy='281.3' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>Qwen3-0.6B draft, 8 in flight: 0.28 s</title></circle>
+<circle cx='234.9' cy='257.0' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>Qwen3-0.6B draft, 32 in flight: 0.75 s</title></circle>
+<circle cx='308.0' cy='150.7' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>Qwen3-0.6B draft, 128 in flight: 2.79 s</title></circle>
+<path d='M52.0,291.6 L161.7,285.7 L234.9,266.1 L308.0,179.8' fill='none' stroke='#1baf7a' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='52.0' cy='291.6' r='4' fill='#1baf7a' stroke='#fcfcfb' stroke-width='2'><title>EAGLE-3, 1 in flight: 0.08 s</title></circle>
+<circle cx='161.7' cy='285.7' r='4' fill='#1baf7a' stroke='#fcfcfb' stroke-width='2'><title>EAGLE-3, 8 in flight: 0.2 s</title></circle>
+<circle cx='234.9' cy='266.1' r='4' fill='#1baf7a' stroke='#fcfcfb' stroke-width='2'><title>EAGLE-3, 32 in flight: 0.58 s</title></circle>
+<circle cx='308.0' cy='179.8' r='4' fill='#1baf7a' stroke='#fcfcfb' stroke-width='2'><title>EAGLE-3, 128 in flight: 2.23 s</title></circle>
+<text x='322.0' y='154.7' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>Qwen3-0.6B draft</text>
+<text x='322.0' y='183.8' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>EAGLE-3</text>
+<text x='322.0' y='213.4' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>n-gram</text>
+<line x1='313.0' y1='210.0' x2='320.0' y2='222.4' stroke='#898781' stroke-width='1'/>
+<text x='322.0' y='226.4' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>no speculation</text>
+<text x='452' y='76' fill='#0b0b0b' font-size='13' font-weight='600' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>spider, fp8</text>
+<line x1='452' x2='708' y1='296.0' y2='296.0' stroke='#e1e0d9' stroke-width='1'/>
+<text x='446' y='300.0' fill='#898781' font-size='11' text-anchor='end' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>0</text>
+<line x1='452' x2='708' y1='192.0' y2='192.0' stroke='#e1e0d9' stroke-width='1'/>
+<text x='446' y='196.0' fill='#898781' font-size='11' text-anchor='end' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>2</text>
+<line x1='452' x2='708' y1='88.0' y2='88.0' stroke='#e1e0d9' stroke-width='1'/>
+<text x='446' y='92.0' fill='#898781' font-size='11' text-anchor='end' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>4</text>
+<text x='452.0' y='312' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>1</text>
+<text x='561.7' y='312' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>8</text>
+<text x='634.9' y='312' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>32</text>
+<text x='708.0' y='312' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>128</text>
+<line x1='452' x2='708' y1='296' y2='296' stroke='#c3c2b7' stroke-width='1'/>
+<text x='580.0' y='326' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>requests in flight</text>
+<path d='M452.0,290.8 L561.7,286.9 L634.9,262.3 L708.0,173.1' fill='none' stroke='#898781' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='452.0' cy='290.8' r='4' fill='#898781' stroke='#fcfcfb' stroke-width='2'><title>no speculation, 1 in flight: 0.1 s</title></circle>
+<circle cx='561.7' cy='286.9' r='4' fill='#898781' stroke='#fcfcfb' stroke-width='2'><title>no speculation, 8 in flight: 0.17 s</title></circle>
+<circle cx='634.9' cy='262.3' r='4' fill='#898781' stroke='#fcfcfb' stroke-width='2'><title>no speculation, 32 in flight: 0.65 s</title></circle>
+<circle cx='708.0' cy='173.1' r='4' fill='#898781' stroke='#fcfcfb' stroke-width='2'><title>no speculation, 128 in flight: 2.36 s</title></circle>
+<path d='M452.0,290.8 L561.7,285.5 L634.9,265.8 L708.0,172.9' fill='none' stroke='#2a78d6' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='452.0' cy='290.8' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>n-gram, 1 in flight: 0.1 s</title></circle>
+<circle cx='561.7' cy='285.5' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>n-gram, 8 in flight: 0.2 s</title></circle>
+<circle cx='634.9' cy='265.8' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>n-gram, 32 in flight: 0.58 s</title></circle>
+<circle cx='708.0' cy='172.9' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>n-gram, 128 in flight: 2.37 s</title></circle>
+<path d='M452.0,288.0 L561.7,277.3 L634.9,241.4 L708.0,89.5' fill='none' stroke='#eb6834' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='452.0' cy='288.0' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>Qwen3-0.6B draft, 1 in flight: 0.15 s</title></circle>
+<circle cx='561.7' cy='277.3' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>Qwen3-0.6B draft, 8 in flight: 0.36 s</title></circle>
+<circle cx='634.9' cy='241.4' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>Qwen3-0.6B draft, 32 in flight: 1.05 s</title></circle>
+<circle cx='708.0' cy='89.5' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>Qwen3-0.6B draft, 128 in flight: 3.97 s</title></circle>
+<path d='M452.0,290.7 L561.7,282.3 L634.9,254.2 L708.0,137.5' fill='none' stroke='#1baf7a' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='452.0' cy='290.7' r='4' fill='#1baf7a' stroke='#fcfcfb' stroke-width='2'><title>EAGLE-3, 1 in flight: 0.1 s</title></circle>
+<circle cx='561.7' cy='282.3' r='4' fill='#1baf7a' stroke='#fcfcfb' stroke-width='2'><title>EAGLE-3, 8 in flight: 0.26 s</title></circle>
+<circle cx='634.9' cy='254.2' r='4' fill='#1baf7a' stroke='#fcfcfb' stroke-width='2'><title>EAGLE-3, 32 in flight: 0.8 s</title></circle>
+<circle cx='708.0' cy='137.5' r='4' fill='#1baf7a' stroke='#fcfcfb' stroke-width='2'><title>EAGLE-3, 128 in flight: 3.05 s</title></circle>
+<text x='722.0' y='93.5' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>Qwen3-0.6B draft</text>
+<text x='722.0' y='141.5' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>EAGLE-3</text>
+<text x='722.0' y='176.9' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>n-gram</text>
+<line x1='713.0' y1='173.1' x2='720.0' y2='185.9' stroke='#898781' stroke-width='1'/>
+<text x='722.0' y='189.9' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>no speculation</text>
+<text x='52' y='346' fill='#0b0b0b' font-size='13' font-weight='600' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>mtbench, bf16</text>
+<line x1='52' x2='308' y1='566.0' y2='566.0' stroke='#e1e0d9' stroke-width='1'/>
+<text x='46' y='570.0' fill='#898781' font-size='11' text-anchor='end' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>0</text>
+<line x1='52' x2='308' y1='462.0' y2='462.0' stroke='#e1e0d9' stroke-width='1'/>
+<text x='46' y='466.0' fill='#898781' font-size='11' text-anchor='end' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>2</text>
+<line x1='52' x2='308' y1='358.0' y2='358.0' stroke='#e1e0d9' stroke-width='1'/>
+<text x='46' y='362.0' fill='#898781' font-size='11' text-anchor='end' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>4</text>
+<text x='52.0' y='582' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>1</text>
+<text x='161.7' y='582' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>8</text>
+<text x='234.9' y='582' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>32</text>
+<text x='308.0' y='582' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>128</text>
+<line x1='52' x2='308' y1='566' y2='566' stroke='#c3c2b7' stroke-width='1'/>
+<text x='180.0' y='596' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>requests in flight</text>
+<path d='M52.0,564.1 L161.7,563.1 L234.9,556.1 L308.0,528.1' fill='none' stroke='#898781' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='52.0' cy='564.1' r='4' fill='#898781' stroke='#fcfcfb' stroke-width='2'><title>no speculation, 1 in flight: 0.04 s</title></circle>
+<circle cx='161.7' cy='563.1' r='4' fill='#898781' stroke='#fcfcfb' stroke-width='2'><title>no speculation, 8 in flight: 0.06 s</title></circle>
+<circle cx='234.9' cy='556.1' r='4' fill='#898781' stroke='#fcfcfb' stroke-width='2'><title>no speculation, 32 in flight: 0.19 s</title></circle>
+<circle cx='308.0' cy='528.1' r='4' fill='#898781' stroke='#fcfcfb' stroke-width='2'><title>no speculation, 128 in flight: 0.73 s</title></circle>
+<path d='M52.0,564.1 L161.7,563.1 L234.9,555.9 L308.0,527.6' fill='none' stroke='#2a78d6' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='52.0' cy='564.1' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>n-gram, 1 in flight: 0.04 s</title></circle>
+<circle cx='161.7' cy='563.1' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>n-gram, 8 in flight: 0.06 s</title></circle>
+<circle cx='234.9' cy='555.9' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>n-gram, 32 in flight: 0.19 s</title></circle>
+<circle cx='308.0' cy='527.6' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>n-gram, 128 in flight: 0.74 s</title></circle>
+<path d='M52.0,559.0 L161.7,555.1 L234.9,549.5 L308.0,516.8' fill='none' stroke='#eb6834' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='52.0' cy='559.0' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>Qwen3-0.6B draft, 1 in flight: 0.13 s</title></circle>
+<circle cx='161.7' cy='555.1' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>Qwen3-0.6B draft, 8 in flight: 0.21 s</title></circle>
+<circle cx='234.9' cy='549.5' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>Qwen3-0.6B draft, 32 in flight: 0.32 s</title></circle>
+<circle cx='308.0' cy='516.8' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>Qwen3-0.6B draft, 128 in flight: 0.95 s</title></circle>
+<path d='M52.0,564.0 L161.7,562.8 L234.9,555.9 L308.0,527.6' fill='none' stroke='#1baf7a' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='52.0' cy='564.0' r='4' fill='#1baf7a' stroke='#fcfcfb' stroke-width='2'><title>EAGLE-3, 1 in flight: 0.04 s</title></circle>
+<circle cx='161.7' cy='562.8' r='4' fill='#1baf7a' stroke='#fcfcfb' stroke-width='2'><title>EAGLE-3, 8 in flight: 0.06 s</title></circle>
+<circle cx='234.9' cy='555.9' r='4' fill='#1baf7a' stroke='#fcfcfb' stroke-width='2'><title>EAGLE-3, 32 in flight: 0.19 s</title></circle>
+<circle cx='308.0' cy='527.6' r='4' fill='#1baf7a' stroke='#fcfcfb' stroke-width='2'><title>EAGLE-3, 128 in flight: 0.74 s</title></circle>
+<text x='322.0' y='520.8' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>Qwen3-0.6B draft</text>
+<line x1='313.0' y1='527.6' x2='320.0' y2='529.8' stroke='#898781' stroke-width='1'/>
+<text x='322.0' y='533.8' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>EAGLE-3</text>
+<line x1='313.0' y1='527.6' x2='320.0' y2='542.8' stroke='#898781' stroke-width='1'/>
+<text x='322.0' y='546.8' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>n-gram</text>
+<line x1='313.0' y1='528.1' x2='320.0' y2='555.8' stroke='#898781' stroke-width='1'/>
+<text x='322.0' y='559.8' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>no speculation</text>
+<text x='452' y='346' fill='#0b0b0b' font-size='13' font-weight='600' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>mtbench, fp8</text>
+<line x1='452' x2='708' y1='566.0' y2='566.0' stroke='#e1e0d9' stroke-width='1'/>
+<text x='446' y='570.0' fill='#898781' font-size='11' text-anchor='end' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>0</text>
+<line x1='452' x2='708' y1='462.0' y2='462.0' stroke='#e1e0d9' stroke-width='1'/>
+<text x='446' y='466.0' fill='#898781' font-size='11' text-anchor='end' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>2</text>
+<line x1='452' x2='708' y1='358.0' y2='358.0' stroke='#e1e0d9' stroke-width='1'/>
+<text x='446' y='362.0' fill='#898781' font-size='11' text-anchor='end' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>4</text>
+<text x='452.0' y='582' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>1</text>
+<text x='561.7' y='582' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>8</text>
+<text x='634.9' y='582' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>32</text>
+<text x='708.0' y='582' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>128</text>
+<line x1='452' x2='708' y1='566' y2='566' stroke='#c3c2b7' stroke-width='1'/>
+<text x='580.0' y='596' fill='#898781' font-size='11' text-anchor='middle' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>requests in flight</text>
+<path d='M452.0,563.9 L561.7,562.6 L634.9,553.6 L708.0,515.2' fill='none' stroke='#898781' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='452.0' cy='563.9' r='4' fill='#898781' stroke='#fcfcfb' stroke-width='2'><title>no speculation, 1 in flight: 0.04 s</title></circle>
+<circle cx='561.7' cy='562.6' r='4' fill='#898781' stroke='#fcfcfb' stroke-width='2'><title>no speculation, 8 in flight: 0.07 s</title></circle>
+<circle cx='634.9' cy='553.6' r='4' fill='#898781' stroke='#fcfcfb' stroke-width='2'><title>no speculation, 32 in flight: 0.24 s</title></circle>
+<circle cx='708.0' cy='515.2' r='4' fill='#898781' stroke='#fcfcfb' stroke-width='2'><title>no speculation, 128 in flight: 0.98 s</title></circle>
+<path d='M452.0,563.9 L561.7,562.5 L634.9,553.3 L708.0,513.6' fill='none' stroke='#2a78d6' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='452.0' cy='563.9' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>n-gram, 1 in flight: 0.04 s</title></circle>
+<circle cx='561.7' cy='562.5' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>n-gram, 8 in flight: 0.07 s</title></circle>
+<circle cx='634.9' cy='553.3' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>n-gram, 32 in flight: 0.24 s</title></circle>
+<circle cx='708.0' cy='513.6' r='4' fill='#2a78d6' stroke='#fcfcfb' stroke-width='2'><title>n-gram, 128 in flight: 1.01 s</title></circle>
+<path d='M452.0,558.9 L561.7,555.0 L634.9,544.8 L708.0,501.2' fill='none' stroke='#eb6834' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='452.0' cy='558.9' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>Qwen3-0.6B draft, 1 in flight: 0.14 s</title></circle>
+<circle cx='561.7' cy='555.0' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>Qwen3-0.6B draft, 8 in flight: 0.21 s</title></circle>
+<circle cx='634.9' cy='544.8' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>Qwen3-0.6B draft, 32 in flight: 0.41 s</title></circle>
+<circle cx='708.0' cy='501.2' r='4' fill='#eb6834' stroke='#fcfcfb' stroke-width='2'><title>Qwen3-0.6B draft, 128 in flight: 1.25 s</title></circle>
+<path d='M452.0,563.8 L561.7,562.5 L634.9,553.0 L708.0,512.5' fill='none' stroke='#1baf7a' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='452.0' cy='563.8' r='4' fill='#1baf7a' stroke='#fcfcfb' stroke-width='2'><title>EAGLE-3, 1 in flight: 0.04 s</title></circle>
+<circle cx='561.7' cy='562.5' r='4' fill='#1baf7a' stroke='#fcfcfb' stroke-width='2'><title>EAGLE-3, 8 in flight: 0.07 s</title></circle>
+<circle cx='634.9' cy='553.0' r='4' fill='#1baf7a' stroke='#fcfcfb' stroke-width='2'><title>EAGLE-3, 32 in flight: 0.25 s</title></circle>
+<circle cx='708.0' cy='512.5' r='4' fill='#1baf7a' stroke='#fcfcfb' stroke-width='2'><title>EAGLE-3, 128 in flight: 1.03 s</title></circle>
+<text x='722.0' y='505.2' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>Qwen3-0.6B draft</text>
+<line x1='713.0' y1='512.5' x2='720.0' y2='514.2' stroke='#898781' stroke-width='1'/>
+<text x='722.0' y='518.2' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>EAGLE-3</text>
+<line x1='713.0' y1='513.6' x2='720.0' y2='527.2' stroke='#898781' stroke-width='1'/>
+<text x='722.0' y='531.2' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>n-gram</text>
+<line x1='713.0' y1='515.2' x2='720.0' y2='540.2' stroke='#898781' stroke-width='1'/>
+<text x='722.0' y='544.2' fill='#52514e' font-size='11' font-family='system-ui, -apple-system, Segoe UI, sans-serif'>no speculation</text>
+</svg>

@@ -1,0 +1,100 @@
+{"time": "2026-12-02T14:43:55Z", "step": "runner", "status": "start", "deadline": 1796235235.1567755}
+{"time": "2026-12-02T14:53:03Z", "step": "bf16-none__spider__c1", "status": "done", "minutes": 7.1956452369689945, "estimate": 8.153846153846153}
+{"time": "2026-12-02T14:54:18Z", "step": "bf16-none__spider__c8", "status": "done", "minutes": 1.2399041056632996, "estimate": 1.416470588235294}
+{"time": "2026-12-02T14:54:57Z", "step": "bf16-none__spider__c32", "status": "done", "minutes": 0.6532829125722249, "estimate": 0.6308333333333334}
+{"time": "2026-12-02T14:55:30Z", "step": "bf16-none__spider__c128", "status": "done", "minutes": 0.5520017663637797, "estimate": 0.4297777777777778}
+{"time": "2026-12-02T15:01:15Z", "step": "bf16-none__mtbench__c1", "status": "done", "minutes": 5.744770280520121, "estimate": 4.507692307692308}
+{"time": "2026-12-02T15:02:01Z", "step": "bf16-none__mtbench__c8", "status": "done", "minutes": 0.7807474772135417, "estimate": 0.8588235294117648}
+{"time": "2026-12-02T15:02:29Z", "step": "bf16-none__mtbench__c32", "status": "done", "minutes": 0.4635268290837606, "estimate": 0.6666666666666667}
+{"time": "2026-12-02T15:02:57Z", "step": "bf16-none__mtbench__c128", "status": "done", "minutes": 0.46016698280970253, "estimate": 0.8222222222222222}
+{"time": "2026-12-02T15:02:58Z", "step": "bf16-none", "status": "ok", "minutes": 19.04963327248891}
+{"time": "2026-12-02T15:11:33Z", "step": "bf16-ngram-k3__spider__c1", "status": "done", "minutes": 6.58018989165624, "estimate": 5.5025641025641026}
+{"time": "2026-12-02T15:12:47Z", "step": "bf16-ngram-k3__spider__c8", "status": "done", "minutes": 1.2341663718223572, "estimate": 1.1357466063348416}
+{"time": "2026-12-02T15:13:30Z", "step": "bf16-ngram-k3__spider__c32", "status": "done", "minutes": 0.7151998917261759, "estimate": 0.6103174603174604}
+{"time": "2026-12-02T15:14:08Z", "step": "bf16-ngram-k3__spider__c128", "status": "done", "minutes": 0.6357209086418152, "estimate": 0.4553086419753086}
+{"time": "2026-12-02T15:18:56Z", "step": "bf16-ngram-k3__mtbench__c1", "status": "done", "minutes": 4.801720539728801, "estimate": 3.071794871794872}
+{"time": "2026-12-02T15:19:40Z", "step": "bf16-ngram-k3__mtbench__c8", "status": "done", "minutes": 0.7181493242581686, "estimate": 0.706787330316742}
+{"time": "2026-12-02T15:20:09Z", "step": "bf16-ngram-k3__mtbench__c32", "status": "done", "minutes": 0.48790611426035563, "estimate": 0.6444444444444445}
+{"time": "2026-12-02T15:20:59Z", "step": "bf16-ngram-k3__mtbench__c128", "status": "done", "minutes": 0.8321656783421835, "estimate": 0.8913580246913579}
+{"time": "2026-12-02T15:21:00Z", "step": "bf16-ngram-k3", "status": "ok", "minutes": 18.031043219566346}
+{"time": "2026-12-02T15:34:26Z", "step": "bf16-draft_model-k3__spider__c1", "status": "done", "minutes": 10.927750643094381, "estimate": 5.171153846153846}
+{"time": "2026-12-02T15:36:14Z", "step": "bf16-draft_model-k3__spider__c8", "status": "done", "minutes": 1.7883848508199056, "estimate": 1.06890756302521}
+{"time": "2026-12-02T15:36:57Z", "step": "bf16-draft_model-k3__spider__c32", "status": "done", "minutes": 0.7222386280695597, "estimate": 0.6103174603174604}
+{"time": "2026-12-02T15:37:32Z", "step": "bf16-draft_model-k3__spider__c128", "status": "done", "minutes": 0.5901247382164001, "estimate": 0.4703267973856209}
+{"time": "2026-12-02T15:46:46Z", "step": "bf16-draft_model-k3__mtbench__c1", "status": "done", "minutes": 9.230092147986094, "estimate": 2.8923076923076927}
+{"time": "2026-12-02T15:48:06Z", "step": "bf16-draft_model-k3__mtbench__c8", "status": "done", "minutes": 1.3301713665326436, "estimate": 0.6705882352941177}
+{"time": "2026-12-02T15:48:50Z", "step": "bf16-draft_model-k3__mtbench__c32", "status": "done", "minutes": 0.7401061852773031, "estimate": 0.6444444444444445}
+{"time": "2026-12-02T15:49:30Z", "step": "bf16-draft_model-k3__mtbench__c128", "status": "done", "minutes": 0.6650051792462667, "estimate": 0.9320261437908497}
+{"time": "2026-12-02T15:49:31Z", "step": "bf16-draft_model-k3", "status": "ok", "minutes": 28.524803121884663}
+{"time": "2026-12-02T15:56:18Z", "step": "bf16-eagle3-k3__spider__c1", "status": "done", "minutes": 4.370825544993083, "estimate": 4.386234817813765}
+{"time": "2026-12-02T15:57:15Z", "step": "bf16-eagle3-k3__spider__c8", "status": "done", "minutes": 0.947833224137624, "estimate": 0.9602941176470587}
+{"time": "2026-12-02T15:57:52Z", "step": "bf16-eagle3-k3__spider__c32", "status": "done", "minutes": 0.6199539264043172, "estimate": 0.5590277777777778}
+{"time": "2026-12-02T15:58:25Z", "step": "bf16-eagle3-k3__spider__c128", "status": "done", "minutes": 0.5533140897750854, "estimate": 0.44187134502923975}
+{"time": "2026-12-02T16:01:15Z", "step": "bf16-eagle3-k3__mtbench__c1", "status": "done", "minutes": 2.8258846759796143, "estimate": 2.467206477732794}
+{"time": "2026-12-02T16:01:40Z", "step": "bf16-eagle3-k3__mtbench__c8", "status": "done", "minutes": 0.4192123651504517, "estimate": 0.611764705882353}
+{"time": "2026-12-02T16:01:57Z", "step": "bf16-eagle3-k3__mtbench__c32", "status": "done", "minutes": 0.2896328687667847, "estimate": 0.5888888888888889}
+{"time": "2026-12-02T16:02:27Z", "step": "bf16-eagle3-k3__mtbench__c128", "status": "done", "minutes": 0.4890930453936259, "estimate": 0.8549707602339183}
+{"time": "2026-12-02T16:02:27Z", "step": "bf16-eagle3-k3", "status": "ok", "minutes": 12.939905444780985}
+{"time": "2026-12-02T16:09:13Z", "step": "fp8-none__spider__c1", "status": "done", "minutes": 5.022064665953319, "estimate": 6.091737891737892}
+{"time": "2026-12-02T16:10:25Z", "step": "fp8-none__spider__c8", "status": "done", "minutes": 1.1877056320508321, "estimate": 1.1357466063348416}
+{"time": "2026-12-02T16:11:13Z", "step": "fp8-none__spider__c32", "status": "done", "minutes": 0.8007645924886068, "estimate": 0.5590277777777778}
+{"time": "2026-12-02T16:11:57Z", "step": "fp8-none__spider__c128", "status": "done", "minutes": 0.7358785629272461, "estimate": 0.40888888888888886}
+{"time": "2026-12-02T16:15:40Z", "step": "fp8-none__mtbench__c1", "status": "done", "minutes": 3.7172134359677633, "estimate": 3.390883190883191}
+{"time": "2026-12-02T16:16:12Z", "step": "fp8-none__mtbench__c8", "status": "done", "minutes": 0.5323186834653219, "estimate": 0.706787330316742}
+{"time": "2026-12-02T16:16:32Z", "step": "fp8-none__mtbench__c32", "status": "done", "minutes": 0.3373737851778666, "estimate": 0.5888888888888889}
+{"time": "2026-12-02T16:17:01Z", "step": "fp8-none__mtbench__c128", "status": "done", "minutes": 0.47938555081685386, "estimate": 0.7656565656565657}
+{"time": "2026-12-02T16:17:02Z", "step": "fp8-none", "status": "ok", "minutes": 14.573029979070027}
+{"time": "2026-12-02T16:22:49Z", "step": "fp8-eagle3-k3__spider__c1", "status": "done", "minutes": 3.4079218745231628, "estimate": 3.300914679862048}
+{"time": "2026-12-02T16:23:51Z", "step": "fp8-eagle3-k3__spider__c8", "status": "done", "minutes": 1.0316859523455302, "estimate": 0.7848416289592761}
+{"time": "2026-12-02T16:24:39Z", "step": "fp8-eagle3-k3__spider__c32", "status": "done", "minutes": 0.8093078970909119, "estimate": 0.49918981481481484}
+{"time": "2026-12-02T16:25:25Z", "step": "fp8-eagle3-k3__spider__c128", "status": "done", "minutes": 0.7557863116264343, "estimate": 0.4198830409356725}
+{"time": "2026-12-02T16:27:24Z", "step": "fp8-eagle3-k3__mtbench__c1", "status": "done", "minutes": 1.9875162760416667, "estimate": 1.879412205727995}
+{"time": "2026-12-02T16:27:43Z", "step": "fp8-eagle3-k3__mtbench__c8", "status": "done", "minutes": 0.31434895992279055, "estimate": 0.5167420814479637}
+{"time": "2026-12-02T16:28:01Z", "step": "fp8-eagle3-k3__mtbench__c32", "status": "done", "minutes": 0.3084190289179484, "estimate": 0.5240740740740741}
+{"time": "2026-12-02T16:28:38Z", "step": "fp8-eagle3-k3__mtbench__c128", "status": "done", "minutes": 0.607545801003774, "estimate": 0.7954279638490165}
+{"time": "2026-12-02T16:28:39Z", "step": "fp8-eagle3-k3", "status": "ok", "minutes": 11.614371140797934}
+{"time": "2026-12-02T16:42:23Z", "step": "fp8-draft_model-k3__spider__c1", "status": "done", "minutes": 11.09414294163386, "estimate": 3.882336182336182}
+{"time": "2026-12-02T16:44:16Z", "step": "fp8-draft_model-k3__spider__c8", "status": "done", "minutes": 1.8748125592867533, "estimate": 0.8683904330963155}
+{"time": "2026-12-02T16:45:09Z", "step": "fp8-draft_model-k3__spider__c32", "status": "done", "minutes": 0.8871928930282593, "estimate": 0.5419312169312169}
+{"time": "2026-12-02T16:45:56Z", "step": "fp8-draft_model-k3__spider__c128", "status": "done", "minutes": 0.7845804254213969, "estimate": 0.4457516339869281}
+{"time": "2026-12-02T16:55:31Z", "step": "fp8-draft_model-k3__mtbench__c1", "status": "done", "minutes": 9.570903166135151, "estimate": 2.1943019943019944}
+{"time": "2026-12-02T16:56:53Z", "step": "fp8-draft_model-k3__mtbench__c8", "status": "done", "minutes": 1.381017522017161, "estimate": 0.5619909502262443}
+{"time": "2026-12-02T16:57:39Z", "step": "fp8-draft_model-k3__mtbench__c32", "status": "done", "minutes": 0.7532788395881653, "estimate": 0.5703703703703704}
+{"time": "2026-12-02T16:58:24Z", "step": "fp8-draft_model-k3__mtbench__c128", "status": "done", "minutes": 0.752386728922526, "estimate": 0.8654783125371361}
+{"time": "2026-12-02T16:58:25Z", "step": "fp8-draft_model-k3", "status": "ok", "minutes": 29.764451523621876}
+{"time": "2026-12-02T17:05:15Z", "step": "fp8-ngram-k3__spider__c1", "status": "done", "minutes": 4.690895354747772, "estimate": 4.127825261158595}
+{"time": "2026-12-02T17:06:27Z", "step": "fp8-ngram-k3__spider__c8", "status": "done", "minutes": 1.2091052095095316, "estimate": 0.9198050817960322}
+{"time": "2026-12-02T17:07:22Z", "step": "fp8-ngram-k3__spider__c32", "status": "done", "minutes": 0.918896496295929, "estimate": 0.5419312169312169}
+{"time": "2026-12-02T17:08:14Z", "step": "fp8-ngram-k3__spider__c128", "status": "done", "minutes": 0.8623927752176921, "estimate": 0.4320987654320988}
+{"time": "2026-12-02T17:11:24Z", "step": "fp8-ngram-k3__mtbench__c1", "status": "done", "minutes": 3.1677472591400146, "estimate": 2.3272554605887943}
+{"time": "2026-12-02T17:11:54Z", "step": "fp8-ngram-k3__mtbench__c8", "status": "done", "minutes": 0.5010627428690593, "estimate": 0.5898364079359555}
+{"time": "2026-12-02T17:12:25Z", "step": "fp8-ngram-k3__mtbench__c32", "status": "done", "minutes": 0.514351757367452, "estimate": 0.5703703703703704}
+{"time": "2026-12-02T17:13:29Z", "step": "fp8-ngram-k3__mtbench__c128", "status": "done", "minutes": 1.057790470123291, "estimate": 0.8285072951739618}
+{"time": "2026-12-02T17:13:30Z", "step": "fp8-ngram-k3", "status": "ok", "minutes": 15.08161933819453}
+{"time": "2026-12-02T17:21:45Z", "step": "bf16-none-repeat__spider__c1", "status": "done", "minutes": 7.1852888305981955, "estimate": 8.153846153846153}
+{"time": "2026-12-02T17:22:18Z", "step": "bf16-none-repeat__spider__c128", "status": "done", "minutes": 0.5503774960835774, "estimate": 0.4297777777777778}
+{"time": "2026-12-02T17:23:05Z", "step": "bf16-none-repeat__mtbench__c8", "status": "done", "minutes": 0.7806882381439209, "estimate": 0.8588235294117648}
+{"time": "2026-12-02T17:23:26Z", "step": "bf16-none-repeat", "status": "ok", "minutes": 9.942413504918417}
+{"time": "2026-12-02T17:28:13Z", "step": "bf16-none-batchinv__spider__c8", "status": "done", "minutes": 2.407683841387431, "estimate": 2.632941176470588}
+{"time": "2026-12-02T17:28:54Z", "step": "bf16-none-batchinv__spider__c128", "status": "done", "minutes": 0.6830269893010458, "estimate": 0.6595555555555556}
+{"time": "2026-12-02T17:28:55Z", "step": "bf16-none-batchinv", "status": "ok", "minutes": 5.485550487041474}
+{"time": "2026-12-02T17:32:32Z", "step": "bf16-eagle3-k3-batchinv__spider__c8", "status": "done", "minutes": 1.5387684186299642, "estimate": 1.7205882352941175}
+{"time": "2026-12-02T17:33:12Z", "step": "bf16-eagle3-k3-batchinv__spider__c128", "status": "done", "minutes": 0.6645197908083598, "estimate": 0.6837426900584795}
+{"time": "2026-12-02T17:33:13Z", "step": "bf16-eagle3-k3-batchinv", "status": "ok", "minutes": 4.295667020479838}
+{"time": "2026-12-02T17:34:59Z", "step": "fp8-none-repeat__spider__c128", "status": "done", "minutes": 0.7292638977368673, "estimate": 0.40888888888888886}
+{"time": "2026-12-02T17:35:25Z", "step": "fp8-none-repeat", "status": "ok", "minutes": 2.2054883440335593}
+{"time": "2026-12-02T17:41:37Z", "step": "bf16-eagle3-k1__spider__c1", "status": "done", "minutes": 5.052876281738281, "estimate": 4.386234817813765}
+{"time": "2026-12-02T17:42:14Z", "step": "bf16-eagle3-k1__spider__c32", "status": "done", "minutes": 0.615406620502472, "estimate": 0.5590277777777778}
+{"time": "2026-12-02T17:42:47Z", "step": "bf16-eagle3-k1__spider__c128", "status": "done", "minutes": 0.5444141825040182, "estimate": 0.44187134502923975}
+{"time": "2026-12-02T17:46:19Z", "step": "bf16-eagle3-k1__mtbench__c1", "status": "done", "minutes": 3.538637630144755, "estimate": 2.467206477732794}
+{"time": "2026-12-02T17:46:45Z", "step": "bf16-eagle3-k1__mtbench__c128", "status": "done", "minutes": 0.43518025875091554, "estimate": 0.8549707602339183}
+{"time": "2026-12-02T17:46:46Z", "step": "bf16-eagle3-k1", "status": "ok", "minutes": 11.342059250672659}
+{"time": "2026-12-02T17:53:30Z", "step": "bf16-eagle3-k5__spider__c1", "status": "done", "minutes": 4.526975043614706, "estimate": 4.386234817813765}
+{"time": "2026-12-02T17:54:09Z", "step": "bf16-eagle3-k5__spider__c32", "status": "done", "minutes": 0.653246796131134, "estimate": 0.5590277777777778}
+{"time": "2026-12-02T17:54:44Z", "step": "bf16-eagle3-k5__spider__c128", "status": "done", "minutes": 0.5837232748667399, "estimate": 0.44187134502923975}
+{"time": "2026-12-02T17:57:37Z", "step": "bf16-eagle3-k5__mtbench__c1", "status": "done", "minutes": 2.8729787707328795, "estimate": 2.467206477732794}
+{"time": "2026-12-02T17:58:14Z", "step": "bf16-eagle3-k5__mtbench__c128", "status": "done", "minutes": 0.6184179663658143, "estimate": 0.8549707602339183}
+{"time": "2026-12-02T17:58:15Z", "step": "bf16-eagle3-k5", "status": "ok", "minutes": 11.478341086705525}
+{"time": "2026-12-02T17:58:15Z", "step": "bf16-draft_model-k1", "status": "skipped", "reason": "budget"}
+{"time": "2026-12-02T17:58:15Z", "step": "bf16-draft_model-k5", "status": "skipped", "reason": "budget"}
+{"time": "2026-12-02T17:58:15Z", "step": "runner", "status": "end"}
