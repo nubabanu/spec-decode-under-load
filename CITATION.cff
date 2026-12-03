@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this benchmark or dataset, please cite it as below."
+type: software
+title: "spec-decode-under-load: 82 closed-loop A100 vLLM speculative decoding benchmarks"
+version: 1.0.0
+date-released: "2026-12-03"
+abstract: >-
+  82 closed-loop vLLM 0.33.0 benchmarks of Qwen3-8B (BF16 and FP8) on NVIDIA A100-SXM4-40GB
+  across MT-Bench and all 1,034 Spider dev SQL prompts at 1, 8, 32, and 128 requests in flight.
+  Measures where EAGLE-3, prompt n-gram lookup, and standalone Qwen3-0.6B drafters stop paying
+  under load, and verifies 1,034/1,034 token-for-token greedy parity under VLLM_BATCH_INVARIANT=1.
+authors:
+  - family-names: Karadavut
+    given-names: Zuhal
+    alias: zuhalsicim
+    orcid: "https://orcid.org/0009-0008-0228-3282"
+repository-code: "https://github.com/zuhalsicim/spec-decode-under-load"
+url: "https://zuhalsicimkaradavut.com/projects/spec-decode-under-load/"
+license: MIT
+keywords:
+  - speculative-decoding
+  - vllm
+  - eagle3
+  - llm-inference
+  - fp8
+  - batch-invariance
+  - gpu-benchmark
