@@ -1,5 +1,25 @@
 # When does speculative decoding stop paying?
 
+[![tests](https://github.com/zuhalsicim/spec-decode-under-load/actions/workflows/tests.yml/badge.svg)](https://github.com/zuhalsicim/spec-decode-under-load/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![HF Space](https://img.shields.io/badge/Hugging%20Face-GPU%20Inference%20Lab-yellow)](https://huggingface.co/spaces/ZuhalSicim/gpu-inference-lab)
+[![HF Dataset](https://img.shields.io/badge/Dataset-82%20Runs%20Parquet-orange)](https://huggingface.co/datasets/ZuhalSicim/spec-decode-under-load)
+
+**Interactive Lab (zero cold start):** [GPU Inference Lab](https://huggingface.co/spaces/ZuhalSicim/gpu-inference-lab) · **Technical Write-up:** [Hugging Face Blog](https://huggingface.co/blog/ZuhalSicim/speculative-decoding-under-load-a100) · **Parquet Dataset:** [ZuhalSicim/spec-decode-under-load](https://huggingface.co/datasets/ZuhalSicim/spec-decode-under-load) · **Project page & proof:** [zuhalsicimkaradavut.com/projects/spec-decode-under-load](https://zuhalsicimkaradavut.com/projects/spec-decode-under-load/) · **Author:** [Zuhal Karadavut (@zuhalsicim)](https://zuhalsicimkaradavut.com)
+
+**Key results (82 closed-loop `vLLM 0.33.0` runs on NVIDIA A100-SXM4-40GB, `Qwen3-8B` BF16 & FP8, loads 1 to 128, 0 failed requests):**
+- **Highest acceptance length was slowest at every load:** standalone `Qwen3-0.6B` (`k = 3`) averaged `3.22` tokens/step on Spider and `2.70` on MT-Bench yet slowed every run to `0.39x` to `0.94x` of baseline (median TTFT `30 ms` to `130 ms`).
+- **One-layer EAGLE-3 (`k = 3`)** hits **`2.03x`** at load 1 (`154` tok/s) and stays faster up to **`~112` requests in flight** on BF16 MT-Bench (`~127` on Spider); dropping to **`k = 1`** still beats baseline at `c128` (`5,011` vs `4,722` tok/s, `$0.045/M` output tokens).
+- **FP8 + EAGLE-3 (`k = 3`)** reaches **`221` tok/s (`4 ms` median TPOT, `2.91x` over BF16 baseline)** at `c1`, shifting crossover down to `~50` in flight on MT-Bench (`~28` on Spider).
+- **`VLLM_BATCH_INVARIANT=1`** eliminates 100% of speculative token splits: **`1,034 / 1,034`** token-for-token Spider SQL parity at `c8` (`1.56x` faster) and `c128` (`1.03x` faster).
+
+```python
+from datasets import load_dataset
+
+runs = load_dataset("ZuhalSicim/spec-decode-under-load", "runs", split="train")
+splits = load_dataset("ZuhalSicim/spec-decode-under-load", "logprob_splits", split="train")
+```
+
 Speculative decoding makes one request faster. A small drafter guesses a few tokens, and the big model checks all of them in one pass. When one request runs alone, the GPU waits on memory most of the time, so the extra checking is almost free.
 
 Under load that changes. Many requests share the GPU, the GPU has real work to do, and every rejected guess costs compute that another request could have used. I wanted to know at what load the gain is gone, for which kind of drafter, and for which kind of text.
