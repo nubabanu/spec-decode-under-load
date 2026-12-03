@@ -1,6 +1,6 @@
 # When does speculative decoding stop paying?
 
-[![tests](https://github.com/zuhalsicim/spec-decode-under-load/actions/workflows/tests.yml/badge.svg)](https://github.com/zuhalsicim/spec-decode-under-load/actions/workflows/tests.yml)
+[![tests](https://github.com/zuhalsicim/spec-decode-under-load/actions/workflows/ci.yml/badge.svg)](https://github.com/zuhalsicim/spec-decode-under-load/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![HF Space](https://img.shields.io/badge/Hugging%20Face-GPU%20Inference%20Lab-yellow)](https://huggingface.co/spaces/ZuhalSicim/gpu-inference-lab)
 [![HF Dataset](https://img.shields.io/badge/Dataset-82%20Runs%20Parquet-orange)](https://huggingface.co/datasets/ZuhalSicim/spec-decode-under-load)
