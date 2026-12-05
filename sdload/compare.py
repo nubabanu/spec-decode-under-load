@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Compare the outputs of two runs, request by request and token by token."""
 
 from collections.abc import Sequence

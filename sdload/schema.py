@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """The shape of a result file, checked before it is written and before it is read.
 
 One result file holds one run: one server configuration, one workload, one load level.

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Turn the result files into tables, plots and one summary file.
 
     python -m sdload.analyze results/h100 --price-per-hour 5.355 --currency USD --out report

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """A smoke test against the real vLLM of the pinned version, on a CPU, with a tiny model.
 
     python -m sdload.smoke --out results/cpu-smoke

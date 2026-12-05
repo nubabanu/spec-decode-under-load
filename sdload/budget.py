@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """The time budget: before each step, will it end in time?
 
 The deadline is a wall-clock time. The last `reserve_minutes` before it stay

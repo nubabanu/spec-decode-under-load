@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Run the matrix: start each server, send each workload at each load, save one result file per run.
 
     python -m sdload.runner --engine vllm --results results/h100 --data data --deadline-epoch 1764000000

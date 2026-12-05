@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """A load generator for an OpenAI-compatible server, with nothing but the standard library.
 
 Each request streams, so the client sees when the first token arrives and when

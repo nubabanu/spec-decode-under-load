@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """What one million output tokens cost on a rented GPU.
 
 The price is a parameter: what one GPU hour costs the person who pays,

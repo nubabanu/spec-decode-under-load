@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """The run matrix: which server configurations run, with which workloads and loads, in which order.
 
 The core matrix answers the main question. The extras run only if the time

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Every fixed choice of the benchmark, in one place.
 
 Model revisions are commits of the model repositories on Hugging Face.

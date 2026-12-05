@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """A tokenizer for the dry run: the bytes of the prompt text are the token ids.
 
 It has the two methods the workload builder calls on a Hugging Face tokenizer,

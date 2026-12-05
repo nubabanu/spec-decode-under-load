@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Small SVG charts without dependencies: line panels over load, and grouped bars.
 
 Colours: the first three slots of a palette checked for colour-blind safety

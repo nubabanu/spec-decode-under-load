@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Record the machine and the software, and check everything that would fail later on the GPU.
 
     python -m sdload.envinfo results/h100/env.json            # record and check (GPU machine)

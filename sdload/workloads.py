@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """The two workloads: Spider text-to-SQL and MT-Bench chat prompts.
 
 A workload file holds every prompt as text and, on the GPU machine, as the

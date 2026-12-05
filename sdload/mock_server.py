@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """A stand-in for `vllm serve`, for the dry run on machines without a GPU.
 
 It speaks the same small part of the OpenAI-compatible API that the benchmark

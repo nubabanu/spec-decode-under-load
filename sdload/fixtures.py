@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """A tiny stand-in for Spider and MT-Bench, for the dry run and the tests.
 
     python -m sdload.fixtures tests_data

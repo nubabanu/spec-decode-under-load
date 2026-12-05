@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Score every Spider run by execution accuracy and write one score file per run.
 
     python -m sdload.score results/h100 data/spider

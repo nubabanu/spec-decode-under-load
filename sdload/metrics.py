@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Read vLLM's speculative-decoding counters from its Prometheus /metrics page.
 
 Metric names as in vLLM 0.33.0 (vllm/v1/spec_decode/metrics.py):

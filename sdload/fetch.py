@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Download the data and the models, each pinned to one revision and checked.
 
 python -m sdload.fetch data           # Spider and MT-Bench

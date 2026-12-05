@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """The client against the mock engine: what the GPU run relies on, checked without a GPU."""
 
 import asyncio
