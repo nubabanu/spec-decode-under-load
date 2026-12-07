@@ -15,6 +15,7 @@ import datetime as dt
 import json
 import math
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +34,8 @@ from sdload.stats import (
 )
 
 METHOD_NAMES = {"none": "no speculation", "ngram": "n-gram", "draft_model": "Qwen3-0.6B draft", "eagle3": "EAGLE-3"}
+FAMILY_MODELS = {"qwen3": "Qwen3-8B", "llama": "Llama-3.1-8B"}
+WORKLOAD_NAMES = {"mtbench": "MT-Bench", "spider": "Spider"}
 
 
 def load_runs(results: Path) -> dict[str, dict[str, Any]]:
@@ -139,6 +142,86 @@ def paired_speedup(base: dict[str, Any], run: dict[str, Any]) -> dict[str, Any] 
     return {"median": median(ratios), "low": low, "high": high, "pairs": len(ratios)}
 
 
+def cell_name(row: dict[str, Any]) -> str:
+    """One matrix cell: model, precision, drafter, draft length, and workload."""
+    model = FAMILY_MODELS.get(row["family"], str(row["family"]))
+    precision = str(row["precision"]).upper()
+    method = METHOD_NAMES.get(row["method"], str(row["method"]))
+    drafts = "1 draft token" if row["k"] == 1 else f"{row['k']} draft tokens"
+    workload = WORKLOAD_NAMES.get(row["workload"], str(row["workload"]))
+    parts = [f"{model} {precision}", method, drafts]
+    if row.get("batch_invariant"):
+        parts.append("batch-invariant")
+    parts.append(workload)
+    return ", ".join(parts)
+
+
+def crossover_label(cell: str, loads: Sequence[int], speedups: Sequence[float], point: float | None) -> str:
+    """Name the cell in the same phrase as its crossover, so 112 cannot be read as global."""
+    if speedups and all(speed <= 1 for speed in speedups):
+        outcome = "never ahead"
+    elif point is None:
+        outcome = f"still ahead at {loads[-1]}"
+    else:
+        outcome = f"about {point:.0f} in flight"
+    return f"{cell}: {outcome}"
+
+
+def attach_speedup(rows: dict[str, dict[str, Any]]) -> None:
+    """Speedup against the baseline of the same precision, workload and load."""
+    for row in rows.values():
+        base_id = f"{baseline_name(row)}__{row['workload']}__c{row['concurrency']}"
+        base = rows.get(base_id)
+        row["baseline_run"] = base_id if base else None
+        row["speedup"] = (
+            row["tokens_per_second"] / base["tokens_per_second"]
+            if base and base["tokens_per_second"] and row["tokens_per_second"]
+            else None
+        )
+
+
+def build_crossovers(rows: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    """One crossover per cell. There is no single load for the whole matrix."""
+    groups: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for row in rows.values():
+        if row["method"] != "none" and row["speedup"] is not None:
+            groups.setdefault((row["config"], row["workload"]), []).append(row)
+    crossovers = []
+    for (config, workload), members in sorted(groups.items()):
+        members.sort(key=lambda item: item["concurrency"])
+        loads = [item["concurrency"] for item in members]
+        speedups = [item["speedup"] for item in members]
+        point = crossover(loads, speedups) if len(members) >= 2 else None
+        cell = cell_name(members[0])
+        crossovers.append(
+            {
+                "config": config,
+                "workload": workload,
+                "cell": cell,
+                "loads": loads,
+                "speedups": speedups,
+                "stops_paying_at": point,
+                "label": crossover_label(cell, loads, speedups, point),
+                "verdict": (
+                    "pays at every measured load"
+                    if point is None
+                    else "does not pay even at the lowest measured load"
+                    if point == loads[0] and speedups[0] <= 1
+                    else "stops paying"
+                ),
+            }
+        )
+    return crossovers
+
+
+def crossover_report(results: Path) -> list[dict[str, Any]]:
+    """Crossovers computed from committed run files, labeled per cell."""
+    runs = load_runs(results)
+    rows = {run_id: summarize_run(run, {}) for run_id, run in runs.items()}
+    attach_speedup(rows)
+    return build_crossovers(rows)
+
+
 def exec_comparison(base_scores: dict[str, bool], run_scores: dict[str, bool]) -> dict[str, Any]:
     common = [key for key in run_scores if key in base_scores]
     lost = sum(1 for key in common if base_scores[key] and not run_scores[key])
@@ -151,18 +234,11 @@ def analyse(results: Path, price_per_hour: float | None, currency: str) -> dict[
     scores = load_scores(results)
     rows = {run_id: summarize_run(run, scores) for run_id, run in runs.items()}
 
-    # Speedup against the baseline of the same precision, workload and load.
+    attach_speedup(rows)
     for run_id, row in rows.items():
-        base_id = f"{baseline_name(row)}__{row['workload']}__c{row['concurrency']}"
-        base = rows.get(base_id)
-        row["baseline_run"] = base_id if base else None
-        row["speedup"] = (
-            row["tokens_per_second"] / base["tokens_per_second"]
-            if base and base["tokens_per_second"] and row["tokens_per_second"]
-            else None
-        )
+        base_id = row["baseline_run"]
         row["paired_latency_speedup"] = (
-            paired_speedup(runs[base_id], runs[run_id]) if base and base_id != run_id else None
+            paired_speedup(runs[base_id], runs[run_id]) if base_id is not None and base_id != run_id else None
         )
         bf16 = rows.get(f"bf16-none__{row['workload']}__c{row['concurrency']}")
         row["speedup_vs_bf16_baseline"] = (
@@ -173,33 +249,7 @@ def analyse(results: Path, price_per_hour: float | None, currency: str) -> dict[
         if price_per_hour is not None and row["tokens_per_second"]:
             row["cost_per_million_tokens"] = cost.cost_per_million_tokens(price_per_hour, row["tokens_per_second"])
 
-    # Where does each method stop paying?
-    crossovers = []
-    groups: dict[tuple[str, str], list[dict[str, Any]]] = {}
-    for row in rows.values():
-        if row["method"] != "none" and row["speedup"] is not None:
-            groups.setdefault((row["config"], row["workload"]), []).append(row)
-    for (config, workload), members in sorted(groups.items()):
-        members.sort(key=lambda r: r["concurrency"])
-        loads = [m["concurrency"] for m in members]
-        speedups = [m["speedup"] for m in members]
-        point = crossover(loads, speedups) if len(members) >= 2 else None
-        crossovers.append(
-            {
-                "config": config,
-                "workload": workload,
-                "loads": loads,
-                "speedups": speedups,
-                "stops_paying_at": point,
-                "verdict": (
-                    "pays at every measured load"
-                    if point is None
-                    else "does not pay even at the lowest measured load"
-                    if point == loads[0] and speedups[0] <= 1
-                    else "stops paying"
-                ),
-            }
-        )
+    crossovers = build_crossovers(rows)
 
     # Is it lossless? Every run against its baseline, plus the noise floor of the baseline itself.
     comparisons = []
@@ -386,20 +436,17 @@ def write_tables(summary: dict[str, Any], out: Path) -> None:
         "",
         "## Where speculation stops paying",
         "",
-        "Load at which output tokens per second fall to the level without speculation "
-        "(interpolated between measured loads on a log scale).",
+        "Each row is one cell (model, precision, drafter, draft length, workload). "
+        "Measured loads are 1, 8, 32 and 128. "
+        "A crossover between those loads is interpolated on a log scale for that cell only. "
+        "The table does not report one crossover for the whole matrix.",
         "",
-        "| Setup | Workload | Speedup at each load | Stops paying at |",
+        "| Setup | Workload | Speedup at each load | Crossover for this cell |",
         "|---|---|---|---|",
     ]
     for c in summary["crossovers"]:
         speeds = ", ".join(f"{load}: {s:.2f}" for load, s in zip(c["loads"], c["speedups"], strict=True))
-        point = (
-            "not in the measured range"
-            if c["stops_paying_at"] is None
-            else f"about {c['stops_paying_at']:.0f} in flight"
-        )
-        lines.append(f"| {c['config']} | {c['workload']} | {speeds} | {point} |")
+        lines.append(f"| {c['config']} | {c['workload']} | {speeds} | {c['label']} |")
 
     lines += [
         "",

@@ -137,9 +137,10 @@ Qwen3-8B fits one 40 GB or 80 GB datacenter GPU with room for a large KV cache (
 
 ## Limits
 
-- One GPU (`NVIDIA A100-SXM4-40GB`, `sm_80`), one model family (`Qwen3-8B`), one vLLM version (`0.33.0`). On Hopper (`H100`, `sm_90`) or Ada/Blackwell GPUs with native FP8 Tensor Cores, FP8 prefill and high-concurrency throughput will scale further than A100's W8A16 Marlin path, and other schedulers or kernels can move every crossover point.
+- One GPU (`NVIDIA A100-SXM4-40GB`, `sm_80`), one model family (`Qwen3-8B`), one vLLM version (`0.33.0`). On Hopper (`H100`, `sm_90`) or Ada/Blackwell GPUs with native FP8 Tensor Cores, FP8 prefill and high-concurrency throughput will scale further than A100's W8A16 Marlin path. Another scheduler or kernel can move each cell's crossover on its own.
+- Measured loads are only 1, 8, 32, and 128 requests in flight. "About 112" is not a measured load and not a crossover for the study. It is the log-interpolated point where output-token speedup falls through 1.0 for one cell only: Qwen3-8B BF16, EAGLE-3, 3 draft tokens, MT-Bench (about 127 on Spider for that same drafter). EAGLE-3 with one draft token is still ahead of the BF16 baseline at 128. FP8 EAGLE-3 with 3 draft tokens crosses earlier (about 50 on MT-Bench, about 28 on Spider). A standalone Qwen3-0.6B draft is slower than the same-precision baseline at every measured load.
 - Temperature 0 only. Greedy decoding accepts a draft only if it is exactly the target's top token. The LK paper's main setting is temperature 1, where acceptance works differently.
-- 3 draft tokens in the main matrix. The best number of draft tokens depends on the load, as shown by the `k = 1` and `k = 5` EAGLE-3 sweeps (`k = 1` still pays at `c128`, whereas `k = 3` and `k = 5` cross below `1.0x`).
+- 3 draft tokens in the main matrix. The best draft length depends on the cell, as shown by the `k = 1` and `k = 5` EAGLE-3 sweeps (`k = 1` is still ahead at 128, whereas `k = 3` and `k = 5` cross below `1.0x` on the cells that include those loads).
 - MT-Bench first turns only. The second turn would need the model's own first answer in the prompt.
 - Client-side streamed pieces are only a step-yield check at load 1, because at loads above 1 the server may merge streamed chunks. (On vLLM `0.33.0`, `/metrics` and client-side tokens per piece agreed at load 1 for n-gram as well: `1.16` on MT-Bench and `1.08` on Spider.)
 - Spider is from 2018 and very probably in the training data of the model. Accuracy here is for comparing runs, not a measure of SQL skill.

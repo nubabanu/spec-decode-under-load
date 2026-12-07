@@ -87,27 +87,27 @@
 
 ## Where speculation stops paying
 
-Load at which output tokens per second fall to the level without speculation (interpolated between measured loads on a log scale).
+Each row is one cell (model, precision, drafter, draft length, workload). Measured loads are 1, 8, 32 and 128. A crossover between those loads is interpolated on a log scale for that cell only. The table does not report one crossover for the whole matrix.
 
-| Setup | Workload | Speedup at each load | Stops paying at |
+| Setup | Workload | Speedup at each load | Crossover for this cell |
 |---|---|---|---|
-| bf16-draft_model-k3 | mtbench | 1: 0.62, 8: 0.59, 32: 0.62, 128: 0.69 | about 1 in flight |
-| bf16-draft_model-k3 | spider | 1: 0.66, 8: 0.69, 32: 0.90, 128: 0.93 | about 1 in flight |
-| bf16-eagle3-k1 | mtbench | 1: 1.62, 128: 1.06 | not in the measured range |
-| bf16-eagle3-k1 | spider | 1: 1.43, 32: 1.06, 128: 1.02 | not in the measured range |
-| bf16-eagle3-k3 | mtbench | 1: 2.03, 8: 1.86, 32: 1.59, 128: 0.94 | about 112 in flight |
-| bf16-eagle3-k3 | spider | 1: 1.65, 8: 1.31, 32: 1.05, 128: 1.00 | about 127 in flight |
-| bf16-eagle3-k3-batchinv | spider | 8: 1.56, 128: 1.03 | not in the measured range |
-| bf16-eagle3-k5 | mtbench | 1: 1.99, 128: 0.75 | about 48 in flight |
-| bf16-eagle3-k5 | spider | 1: 1.59, 32: 1.00, 128: 0.95 | about 32 in flight |
-| bf16-ngram-k3 | mtbench | 1: 1.19, 8: 1.09, 32: 0.94, 128: 0.55 | about 18 in flight |
-| bf16-ngram-k3 | spider | 1: 1.09, 8: 1.01, 32: 0.91, 128: 0.87 | about 9 in flight |
-| fp8-draft_model-k3 | mtbench | 1: 0.39, 8: 0.39, 32: 0.45, 128: 0.64 | about 1 in flight |
-| fp8-draft_model-k3 | spider | 1: 0.45, 8: 0.63, 32: 0.90, 128: 0.94 | about 1 in flight |
-| fp8-eagle3-k3 | mtbench | 1: 1.88, 8: 1.72, 32: 1.10, 128: 0.79 | about 50 in flight |
-| fp8-eagle3-k3 | spider | 1: 1.48, 8: 1.15, 32: 0.98, 128: 0.97 | about 28 in flight |
-| fp8-ngram-k3 | mtbench | 1: 1.18, 8: 1.07, 32: 0.65, 128: 0.46 | about 10 in flight |
-| fp8-ngram-k3 | spider | 1: 1.08, 8: 0.98, 32: 0.87, 128: 0.85 | about 6 in flight |
+| bf16-draft_model-k3 | mtbench | 1: 0.62, 8: 0.59, 32: 0.62, 128: 0.69 | Qwen3-8B BF16, Qwen3-0.6B draft, 3 draft tokens, MT-Bench: never ahead |
+| bf16-draft_model-k3 | spider | 1: 0.66, 8: 0.69, 32: 0.90, 128: 0.93 | Qwen3-8B BF16, Qwen3-0.6B draft, 3 draft tokens, Spider: never ahead |
+| bf16-eagle3-k1 | mtbench | 1: 1.62, 128: 1.06 | Qwen3-8B BF16, EAGLE-3, 1 draft token, MT-Bench: still ahead at 128 |
+| bf16-eagle3-k1 | spider | 1: 1.43, 32: 1.06, 128: 1.02 | Qwen3-8B BF16, EAGLE-3, 1 draft token, Spider: still ahead at 128 |
+| bf16-eagle3-k3 | mtbench | 1: 2.03, 8: 1.86, 32: 1.59, 128: 0.94 | Qwen3-8B BF16, EAGLE-3, 3 draft tokens, MT-Bench: about 112 in flight |
+| bf16-eagle3-k3 | spider | 1: 1.65, 8: 1.31, 32: 1.05, 128: 1.00 | Qwen3-8B BF16, EAGLE-3, 3 draft tokens, Spider: about 127 in flight |
+| bf16-eagle3-k3-batchinv | spider | 8: 1.56, 128: 1.03 | Qwen3-8B BF16, EAGLE-3, 3 draft tokens, batch-invariant, Spider: still ahead at 128 |
+| bf16-eagle3-k5 | mtbench | 1: 1.99, 128: 0.75 | Qwen3-8B BF16, EAGLE-3, 5 draft tokens, MT-Bench: about 48 in flight |
+| bf16-eagle3-k5 | spider | 1: 1.59, 32: 1.00, 128: 0.95 | Qwen3-8B BF16, EAGLE-3, 5 draft tokens, Spider: about 32 in flight |
+| bf16-ngram-k3 | mtbench | 1: 1.19, 8: 1.09, 32: 0.94, 128: 0.55 | Qwen3-8B BF16, n-gram, 3 draft tokens, MT-Bench: about 18 in flight |
+| bf16-ngram-k3 | spider | 1: 1.09, 8: 1.01, 32: 0.91, 128: 0.87 | Qwen3-8B BF16, n-gram, 3 draft tokens, Spider: about 9 in flight |
+| fp8-draft_model-k3 | mtbench | 1: 0.39, 8: 0.39, 32: 0.45, 128: 0.64 | Qwen3-8B FP8, Qwen3-0.6B draft, 3 draft tokens, MT-Bench: never ahead |
+| fp8-draft_model-k3 | spider | 1: 0.45, 8: 0.63, 32: 0.90, 128: 0.94 | Qwen3-8B FP8, Qwen3-0.6B draft, 3 draft tokens, Spider: never ahead |
+| fp8-eagle3-k3 | mtbench | 1: 1.88, 8: 1.72, 32: 1.10, 128: 0.79 | Qwen3-8B FP8, EAGLE-3, 3 draft tokens, MT-Bench: about 50 in flight |
+| fp8-eagle3-k3 | spider | 1: 1.48, 8: 1.15, 32: 0.98, 128: 0.97 | Qwen3-8B FP8, EAGLE-3, 3 draft tokens, Spider: about 28 in flight |
+| fp8-ngram-k3 | mtbench | 1: 1.18, 8: 1.07, 32: 0.65, 128: 0.46 | Qwen3-8B FP8, n-gram, 3 draft tokens, MT-Bench: about 10 in flight |
+| fp8-ngram-k3 | spider | 1: 1.08, 8: 0.98, 32: 0.87, 128: 0.85 | Qwen3-8B FP8, n-gram, 3 draft tokens, Spider: about 6 in flight |
 
 ## Acceptance
 

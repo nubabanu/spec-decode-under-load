@@ -3443,6 +3443,7 @@
   {
    "config": "bf16-draft_model-k3",
    "workload": "mtbench",
+   "cell": "Qwen3-8B BF16, Qwen3-0.6B draft, 3 draft tokens, MT-Bench",
    "loads": [
     1,
     8,
@@ -3456,11 +3457,13 @@
     0.6871801707115179
    ],
    "stops_paying_at": 1.0,
+   "label": "Qwen3-8B BF16, Qwen3-0.6B draft, 3 draft tokens, MT-Bench: never ahead",
    "verdict": "does not pay even at the lowest measured load"
   },
   {
    "config": "bf16-draft_model-k3",
    "workload": "spider",
+   "cell": "Qwen3-8B BF16, Qwen3-0.6B draft, 3 draft tokens, Spider",
    "loads": [
     1,
     8,
@@ -3474,11 +3477,13 @@
     0.9344731261300675
    ],
    "stops_paying_at": 1.0,
+   "label": "Qwen3-8B BF16, Qwen3-0.6B draft, 3 draft tokens, Spider: never ahead",
    "verdict": "does not pay even at the lowest measured load"
   },
   {
    "config": "bf16-eagle3-k1",
    "workload": "mtbench",
+   "cell": "Qwen3-8B BF16, EAGLE-3, 1 draft token, MT-Bench",
    "loads": [
     1,
     128
@@ -3488,11 +3493,13 @@
     1.0611933970401792
    ],
    "stops_paying_at": null,
+   "label": "Qwen3-8B BF16, EAGLE-3, 1 draft token, MT-Bench: still ahead at 128",
    "verdict": "pays at every measured load"
   },
   {
    "config": "bf16-eagle3-k1",
    "workload": "spider",
+   "cell": "Qwen3-8B BF16, EAGLE-3, 1 draft token, Spider",
    "loads": [
     1,
     32,
@@ -3504,11 +3511,13 @@
     1.0163630856881511
    ],
    "stops_paying_at": null,
+   "label": "Qwen3-8B BF16, EAGLE-3, 1 draft token, Spider: still ahead at 128",
    "verdict": "pays at every measured load"
   },
   {
    "config": "bf16-eagle3-k3",
    "workload": "mtbench",
+   "cell": "Qwen3-8B BF16, EAGLE-3, 3 draft tokens, MT-Bench",
    "loads": [
     1,
     8,
@@ -3522,11 +3531,13 @@
     0.9367472932924836
    ],
    "stops_paying_at": 111.93623103003803,
+   "label": "Qwen3-8B BF16, EAGLE-3, 3 draft tokens, MT-Bench: about 112 in flight",
    "verdict": "stops paying"
   },
   {
    "config": "bf16-eagle3-k3",
    "workload": "spider",
+   "cell": "Qwen3-8B BF16, EAGLE-3, 3 draft tokens, Spider",
    "loads": [
     1,
     8,
@@ -3540,11 +3551,13 @@
     0.9997900959123698
    ],
    "stops_paying_at": 127.26893163769466,
+   "label": "Qwen3-8B BF16, EAGLE-3, 3 draft tokens, Spider: about 127 in flight",
    "verdict": "stops paying"
   },
   {
    "config": "bf16-eagle3-k3-batchinv",
    "workload": "spider",
+   "cell": "Qwen3-8B BF16, EAGLE-3, 3 draft tokens, batch-invariant, Spider",
    "loads": [
     8,
     128
@@ -3554,11 +3567,13 @@
     1.0278857222531679
    ],
    "stops_paying_at": null,
+   "label": "Qwen3-8B BF16, EAGLE-3, 3 draft tokens, batch-invariant, Spider: still ahead at 128",
    "verdict": "pays at every measured load"
   },
   {
    "config": "bf16-eagle3-k5",
    "workload": "mtbench",
+   "cell": "Qwen3-8B BF16, EAGLE-3, 5 draft tokens, MT-Bench",
    "loads": [
     1,
     128
@@ -3568,11 +3583,13 @@
     0.7472658180270317
    ],
    "stops_paying_at": 47.8898651664063,
+   "label": "Qwen3-8B BF16, EAGLE-3, 5 draft tokens, MT-Bench: about 48 in flight",
    "verdict": "stops paying"
   },
   {
    "config": "bf16-eagle3-k5",
    "workload": "spider",
+   "cell": "Qwen3-8B BF16, EAGLE-3, 5 draft tokens, Spider",
    "loads": [
     1,
     32,
@@ -3584,11 +3601,13 @@
     0.9476673448601416
    ],
    "stops_paying_at": 31.850741881748373,
+   "label": "Qwen3-8B BF16, EAGLE-3, 5 draft tokens, Spider: about 32 in flight",
    "verdict": "stops paying"
   },
   {
    "config": "bf16-ngram-k3",
    "workload": "mtbench",
+   "cell": "Qwen3-8B BF16, n-gram, 3 draft tokens, MT-Bench",
    "loads": [
     1,
     8,
@@ -3602,11 +3621,13 @@
     0.5491656567335712
    ],
    "stops_paying_at": 18.461753363587867,
+   "label": "Qwen3-8B BF16, n-gram, 3 draft tokens, MT-Bench: about 18 in flight",
    "verdict": "stops paying"
   },
   {
    "config": "bf16-ngram-k3",
    "workload": "spider",
+   "cell": "Qwen3-8B BF16, n-gram, 3 draft tokens, Spider",
    "loads": [
     1,
     8,
@@ -3620,11 +3641,13 @@
     0.8672020677646892
    ],
    "stops_paying_at": 8.724647377506706,
+   "label": "Qwen3-8B BF16, n-gram, 3 draft tokens, Spider: about 9 in flight",
    "verdict": "stops paying"
   },
   {
    "config": "fp8-draft_model-k3",
    "workload": "mtbench",
+   "cell": "Qwen3-8B FP8, Qwen3-0.6B draft, 3 draft tokens, MT-Bench",
    "loads": [
     1,
     8,
@@ -3638,11 +3661,13 @@
     0.63648413884383
    ],
    "stops_paying_at": 1.0,
+   "label": "Qwen3-8B FP8, Qwen3-0.6B draft, 3 draft tokens, MT-Bench: never ahead",
    "verdict": "does not pay even at the lowest measured load"
   },
   {
    "config": "fp8-draft_model-k3",
    "workload": "spider",
+   "cell": "Qwen3-8B FP8, Qwen3-0.6B draft, 3 draft tokens, Spider",
    "loads": [
     1,
     8,
@@ -3656,11 +3681,13 @@
     0.9361289597718898
    ],
    "stops_paying_at": 1.0,
+   "label": "Qwen3-8B FP8, Qwen3-0.6B draft, 3 draft tokens, Spider: never ahead",
    "verdict": "does not pay even at the lowest measured load"
   },
   {
    "config": "fp8-eagle3-k3",
    "workload": "mtbench",
+   "cell": "Qwen3-8B FP8, EAGLE-3, 3 draft tokens, MT-Bench",
    "loads": [
     1,
     8,
@@ -3674,11 +3701,13 @@
     0.7885267986439132
    ],
    "stops_paying_at": 49.61034776757198,
+   "label": "Qwen3-8B FP8, EAGLE-3, 3 draft tokens, MT-Bench: about 50 in flight",
    "verdict": "stops paying"
   },
   {
    "config": "fp8-eagle3-k3",
    "workload": "spider",
+   "cell": "Qwen3-8B FP8, EAGLE-3, 3 draft tokens, Spider",
    "loads": [
     1,
     8,
@@ -3692,11 +3721,13 @@
     0.9722684452334228
    ],
    "stops_paying_at": 27.94834765675884,
+   "label": "Qwen3-8B FP8, EAGLE-3, 3 draft tokens, Spider: about 28 in flight",
    "verdict": "stops paying"
   },
   {
    "config": "fp8-ngram-k3",
    "workload": "mtbench",
+   "cell": "Qwen3-8B FP8, n-gram, 3 draft tokens, MT-Bench",
    "loads": [
     1,
     8,
@@ -3710,11 +3741,13 @@
     0.4555134500965025
    ],
    "stops_paying_at": 10.245691897539128,
+   "label": "Qwen3-8B FP8, n-gram, 3 draft tokens, MT-Bench: about 10 in flight",
    "verdict": "stops paying"
   },
   {
    "config": "fp8-ngram-k3",
    "workload": "spider",
+   "cell": "Qwen3-8B FP8, n-gram, 3 draft tokens, Spider",
    "loads": [
     1,
     8,
@@ -3728,6 +3761,7 @@
     0.8511855580112629
    ],
    "stops_paying_at": 5.602432615251312,
+   "label": "Qwen3-8B FP8, n-gram, 3 draft tokens, Spider: about 6 in flight",
    "verdict": "stops paying"
   }
  ],
