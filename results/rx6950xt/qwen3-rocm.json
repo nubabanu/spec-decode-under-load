@@ -1,0 +1,101 @@
+{
+  "not_the_a100_result": true,
+  "not_vllm": true,
+  "not_vllm_0_33": true,
+  "stack": "llama.cpp llama-server, HIP/ROCm backend, Windows",
+  "measured_on": "2026-12-08",
+  "llama_cpp": {
+    "version": "1.1.0-dev",
+    "build": 12966,
+    "commit": "8c5da94e7",
+    "version_line": "version: 1.1.0-dev (build 12966, commit 8c5da94e7)",
+    "built_with": "Clang 24.0.0 for Windows AMD64 (Compiled by the Unsloth team)",
+    "binary": "C:\\Users\\7600X PC\\.unsloth\\llama.cpp\\build\\bin\\Release\\llama-server.exe"
+  },
+  "device": {
+    "selected": "ROCm1",
+    "selected_name": "AMD Radeon RX 6950 XT",
+    "not_used": "ROCm0 AMD Radeon(TM) Graphics",
+    "list_devices": [
+      "ROCm0: AMD Radeon(TM) Graphics (12448 MiB, 12235 MiB free)",
+      "ROCm1: AMD Radeon RX 6950 XT (16368 MiB, 16226 MiB free)"
+    ],
+    "driver_version_win32": "32.0.21045.29003",
+    "flags": [
+      "--device ROCm1",
+      "--spec-draft-device ROCm1",
+      "--split-mode none",
+      "-ngl 99",
+      "--spec-draft-ngl 99",
+      "--fit off"
+    ],
+    "load_log": [
+      "using device ROCm1 (AMD Radeon RX 6950 XT) (0000:03:00.0) - 16226 MiB free",
+      "offloaded 37/37 layers to GPU",
+      "CPU_Mapped model buffer size = 333.84 MiB",
+      "ROCm1 model buffer size = 4455.34 MiB",
+      "ROCm1 KV buffer size = 288.00 MiB",
+      "layer 0 is assigned to device ROCm1 but Flash Attention over K/V rows is assigned to device CPU (usually due to missing support)",
+      "using device ROCm1 (AMD Radeon RX 6950 XT) (0000:03:00.0) - 11351 MiB free",
+      "offloaded 29/29 layers to GPU",
+      "CPU_Mapped model buffer size = 121.71 MiB",
+      "ROCm1 model buffer size = 372.65 MiB",
+      "ROCm1 KV buffer size = 224.00 MiB",
+      "n_max=3, n_min=0, p_min=0.000000"
+    ],
+    "cpu_mapped_note": "token_embd.weight stayed in a CPU-mapped buffer. Repeating layers were offloaded to ROCm1. Flash Attention over K/V rows stayed on the CPU."
+  },
+  "models": {
+    "target": {
+      "repo": "Qwen/Qwen3-8B-GGUF",
+      "file": "Qwen3-8B-Q4_K_M.gguf",
+      "bytes": 5027783488
+    },
+    "draft": {
+      "repo": "unsloth/Qwen3-0.6B-GGUF",
+      "file": "Qwen3-0.6B-Q4_K_M.gguf",
+      "bytes": 396705472
+    }
+  },
+  "request": {
+    "endpoint": "POST /completion",
+    "prompt": "The capital of France is",
+    "n_predict": 128,
+    "temperature": 0,
+    "ignore_eos": true,
+    "ctx_size": 2048
+  },
+  "tokens_per_second_definition": "llama-server timings.predicted_per_second, also printed on the slot 'eval time' line. It is (predicted_n - 1) / (predicted_ms / 1000), because the first generated token is timed with prompt evaluation. predicted_n is 128 on both calls. This is not an A100 figure and not a vLLM figure.",
+  "runs": {
+    "qwen3_8b_alone": {
+      "tokens_per_second": 94.88211830679498,
+      "eval_time_line": "eval time =    1338.50 ms /   128 tokens (   10.54 ms per token,    94.88 tokens per second)",
+      "prompt_eval_time_line": "prompt eval time =      18.76 ms /     5 tokens (    3.75 ms per token,   266.48 tokens per second)",
+      "predicted_n": 128,
+      "predicted_ms": 1338.503,
+      "predicted_per_second": 94.88211830679498,
+      "prompt_n": 5,
+      "prompt_ms": 18.763,
+      "stop_type": "limit",
+      "command": "llama-server.exe -m D:\\gpu-runs\\models\\Qwen3-8B-Q4_K_M.gguf --device ROCm1 --split-mode none -ngl 99 --fit off -c 2048 --temp 0 --reasoning off --host 127.0.0.1 --port 8099 -lv 4"
+    },
+    "qwen3_8b_draft_0_6b_k3": {
+      "tokens_per_second": 143.33940174422605,
+      "spec_type": "draft-simple",
+      "draft_length": 3,
+      "draft_length_flag": "--spec-draft-n-max 3",
+      "eval_time_line": "eval time =     886.01 ms /   128 tokens (    6.98 ms per token,   143.34 tokens per second)",
+      "prompt_eval_time_line": "prompt eval time =      20.01 ms /     5 tokens (    4.00 ms per token,   249.93 tokens per second)",
+      "draft_acceptance_line": "draft acceptance = 0.80180 (   89 accepted /   111 generated), mean len =  3.41",
+      "predicted_n": 128,
+      "predicted_ms": 886.009,
+      "predicted_per_second": 143.33940174422605,
+      "draft_n": 111,
+      "draft_n_accepted": 89,
+      "prompt_n": 5,
+      "prompt_ms": 20.006,
+      "stop_type": "limit",
+      "command": "llama-server.exe -m D:\\gpu-runs\\models\\Qwen3-8B-Q4_K_M.gguf --device ROCm1 --split-mode none -ngl 99 --fit off -c 2048 --temp 0 --reasoning off --host 127.0.0.1 --port 8099 -lv 4 --spec-type draft-simple --spec-draft-model D:\\gpu-runs\\models\\Qwen3-0.6B-Q4_K_M.gguf --spec-draft-device ROCm1 --spec-draft-n-max 3 --spec-draft-ngl 99"
+    }
+  }
+}

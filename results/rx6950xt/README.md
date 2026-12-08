@@ -46,3 +46,7 @@ python results/rx6950xt/replay.py --url http://127.0.0.1:8080 --out replay.json
 ```
 
 The full timing record is [`measurement.json`](measurement.json).
+
+## Qwen3-8B on the same ROCm build
+
+[`qwen3-rocm.md`](qwen3-rocm.md) is a second llama.cpp measurement on this RX 6950 XT (`ROCm1`), not the A100 vLLM result. Qwen3-8B Q4_K_M alone printed `94.88` tokens/s. With Qwen3-0.6B Q4_K_M as the draft (`--spec-draft-n-max 3`) it printed `143.34` tokens/s. The record is [`qwen3-rocm.json`](qwen3-rocm.json).
