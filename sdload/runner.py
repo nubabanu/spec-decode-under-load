@@ -483,7 +483,7 @@ async def run_config(
         if config.diagnose:
             await diagnose(server, workloads, results)
         status["status"] = "ok"
-    except Exception as error:  # one broken configuration must not end the whole matrix
+    except Exception as error:  # noqa: BLE001  one broken configuration must not end the whole matrix
         status["status"] = "failed"
         status["error"] = f"{type(error).__name__}: {error}"
         say(f"  {config.name} FAILED: {status['error']} (see {server.log_path})")

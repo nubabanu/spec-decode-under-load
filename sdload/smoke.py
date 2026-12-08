@@ -97,7 +97,7 @@ async def run_one(
             }
         if config.method == "none":
             entry["logprob_probe"] = await logprob_probe(port, workload["items"][0]["prompt_token_ids"])
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001  the smoke report records the failure and still stops the server
         entry["error"] = f"{type(error).__name__}: {error}"
     finally:
         server.stop()

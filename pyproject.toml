@@ -14,7 +14,7 @@ line-length = 120
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RET", "ARG", "ERA", "PL", "RUF", "C90", "DTZ"]
+select = ["E", "F", "W", "I", "B", "BLE", "UP", "SIM", "C4", "RET", "ARG", "ERA", "PL", "RUF", "C90", "DTZ"]
 ignore = ["PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004", "RUF001", "SIM905"]
 
 [tool.ruff.lint.mccabe]
@@ -29,7 +29,7 @@ module = ["huggingface_hub", "huggingface_hub.*", "torch", "torch.*", "transform
 ignore_missing_imports = true
 
 [tool.vulture]
-min_confidence = 80
+min_confidence = 60
 paths = ["sdload", "tests"]
 
 [tool.importlinter]

@@ -128,7 +128,6 @@ class Engine:
         self.draft_tokens = 0
         self.accepted = 0
         self.per_pos = [0] * max(self.k, 1)
-        self.steps = 0
 
     def add(self, request: Request) -> None:
         self.active.append(request)
@@ -146,7 +145,6 @@ class Engine:
                 await self.wake.wait()
             batch = self.active[: self.max_num_seqs]
             await asyncio.sleep(self.step_ms(len(batch)) / 1000)
-            self.steps += 1
             for request in batch:
                 self.advance(request, len(batch))
             self.active = [r for r in self.active if r.position < len(r.tokens)]
@@ -245,6 +243,8 @@ def logprobs_answer(vocab: Vocab, payload: dict[str, Any]) -> dict[str, Any]:
     runner_up = top + 1
     margin = 0.001 if random.Random(f"tie:{text}:{position}").random() < 0.5 else 2.5
     top_logprobs = {f"token_id:{top}": -0.05, f"token_id:{runner_up}": -0.05 - margin}
+    prompt_tokens = len(payload["prompt"])
+    completion_tokens = 1
     return {
         "id": "cmpl-mock",
         "object": "text_completion",
@@ -263,7 +263,11 @@ def logprobs_answer(vocab: Vocab, payload: dict[str, Any]) -> dict[str, Any]:
                 },
             }
         ],
-        "usage": {"prompt_tokens": len(payload["prompt"]), "completion_tokens": 1, "total_tokens": 0},
+        "usage": {
+            "prompt_tokens": prompt_tokens,
+            "completion_tokens": completion_tokens,
+            "total_tokens": prompt_tokens + completion_tokens,
+        },
     }
 
 
