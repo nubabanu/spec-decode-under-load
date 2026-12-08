@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RX6950XT_DIR = ROOT / "results" / "rx6950xt"
 MEASUREMENT_PATH = RX6950XT_DIR / "measurement.json"
 VULKAN_QWEN3_PATH = RX6950XT_DIR / "qwen3-vulkan-b13072.json"
+ROCM_QWEN3_PATH = RX6950XT_DIR / "qwen3-rocm.json"
 REPLAY_PATH = RX6950XT_DIR / "replay.py"
 
 
@@ -113,3 +114,19 @@ def test_rx6950xt_qwen3_vulkan_record_matches_eval_time_lines() -> None:
         assert n_gen == data["sampler"]["n_predict"] == 128
         assert run["tokens_per_second"] == printed_rate
         assert round((n_gen - 1) / (eval_ms / 1000.0), 2) == printed_rate
+
+
+def test_rx6950xt_qwen3_rocm_record_matches_timings() -> None:
+    data = json.loads(ROCM_QWEN3_PATH.read_text(encoding="utf-8"))
+    assert data["not_the_a100_result"] is True
+    assert data["not_vllm"] is True
+    assert data["device"]["selected"] == "ROCm1"
+    assert data["device"]["selected_name"] == "AMD Radeon RX 6950 XT"
+
+    for name, run in data["runs"].items():
+        predicted_n = int(run["predicted_n"])
+        predicted_ms = float(run["predicted_ms"])
+        expected_rate = (predicted_n - 1) / (predicted_ms / 1000.0)
+        assert predicted_n == data["request"]["n_predict"] == 128, name
+        assert run["predicted_per_second"] == pytest.approx(expected_rate, rel=1e-12), name
+        assert run["tokens_per_second"] == pytest.approx(expected_rate, rel=1e-12), name

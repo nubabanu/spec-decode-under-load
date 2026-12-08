@@ -60,4 +60,8 @@ Prompt: `The capital of France is`. Temperature 0 (the sampler chain ends in gre
 | Qwen3-8B Q4_K_M alone | 97.72 |
 | Qwen3-8B with Qwen3-0.6B draft, length 3 | 101.41 |
 
-Those are the `eval time` tokens/s figures llama-cli printed (`(n_gen - 1) / t_gen`). Draft acceptance on that call was `75/155` (mean length `2.44`). The record is `qwen3-vulkan-b13072.json`. Generated text is not stored. This is not the A100 vLLM 0.33.0 result.
+Those are the `eval time` tokens/s figures llama-cli printed (`(n_gen - 1) / t_gen`). Draft acceptance on that call was `75/155` (mean length `2.44`). The record is [`qwen3-vulkan-b13072.json`](qwen3-vulkan-b13072.json). Generated text is not stored. This is not the A100 vLLM 0.33.0 result.
+
+## Qwen3-8B on the same ROCm build
+
+[`qwen3-rocm.md`](qwen3-rocm.md) records Qwen3-8B on the same ROCm build (`ROCm1`, AMD Radeon RX 6950 XT), not the A100 vLLM result. Qwen3-8B Q4_K_M alone printed `94.88` tokens/s. With Qwen3-0.6B Q4_K_M as the draft (`--spec-draft-n-max 3`) it printed `143.34` tokens/s. The record is [`qwen3-rocm.json`](qwen3-rocm.json).
