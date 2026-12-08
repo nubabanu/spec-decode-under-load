@@ -7,8 +7,19 @@
 
 **Interactive Lab (zero cold start):** [GPU Inference Lab](https://huggingface.co/spaces/ZuhalSicim/gpu-inference-lab) · **Technical Write-up:** [Hugging Face Blog](https://huggingface.co/blog/ZuhalSicim/speculative-decoding-under-load-a100) · **Parquet Dataset:** [ZuhalSicim/spec-decode-under-load](https://huggingface.co/datasets/ZuhalSicim/spec-decode-under-load) · **Project page & proof:** [zuhalsicimkaradavut.com/projects/spec-decode-under-load](https://zuhalsicimkaradavut.com/projects/spec-decode-under-load/) · **Author:** [Zuhal Karadavut (@zuhalsicim)](https://zuhalsicimkaradavut.com)
 
-**Key results (82 closed-loop `vLLM 0.33.0` runs on NVIDIA A100-SXM4-40GB, `Qwen3-8B` BF16 & FP8, loads 1 to 128, 0 failed requests):**
-- **Highest acceptance length was slowest at every load:** standalone `Qwen3-0.6B` (`k = 3`) averaged `3.22` tokens/step on Spider and `2.70` on MT-Bench yet slowed every run to `0.39x` to `0.94x` of baseline (median TTFT `30 ms` to `130 ms`).
+**Which draft to run on this A100** (Qwen3-8B, vLLM 0.33.0, MT-Bench figures from the 82 runs below):
+
+| Requests in flight | Setting that paid | Do not use |
+|---|---|---|
+| 1 | FP8 + EAGLE-3, `k = 3`, on MT-Bench (221 tok/s, 2.91x the BF16 baseline) | standalone Qwen3-0.6B, `k = 3` |
+| up to about 50 | FP8 + EAGLE-3, `k = 3`, on MT-Bench | the same 0.6B drafter, at every load |
+| up to about 112 | BF16 + EAGLE-3, `k = 3`, on MT-Bench (2.03x at one request) | n-gram `k = 3` past about 18 |
+| 128 | BF16 + EAGLE-3, `k = 1`, on MT-Bench (5,011 vs 4,722 tok/s) | EAGLE-3 `k = 5` (0.75x on MT-Bench) |
+
+The 0.6B drafter accepted the most tokens (3.22 per step on Spider) yet was slower than its same-precision baseline in every run (0.39x to 0.94x).
+
+**Key results** (82 closed-loop `vLLM 0.33.0` runs on NVIDIA A100-SXM4-40GB, `Qwen3-8B` BF16 & FP8, loads 1 to 128, 0 failed requests):
+- **Highest acceptance length still trailed baseline at every load:** standalone `Qwen3-0.6B` (`k = 3`) averaged `3.22` tokens/step on Spider and `2.70` on MT-Bench yet was slower than its same-precision baseline in every run (`0.39x` to `0.94x`, median TTFT `30 ms` to `130 ms`).
 - **One-layer EAGLE-3 (`k = 3`)** hits **`2.03x`** at load 1 (`154` tok/s) and stays faster up to **`~112` requests in flight** on BF16 MT-Bench (`~127` on Spider); dropping to **`k = 1`** still beats baseline at `c128` (`5,011` vs `4,722` tok/s, `$0.045/M` output tokens).
 - **FP8 + EAGLE-3 (`k = 3`)** reaches **`221` tok/s (`4 ms` median TPOT, `2.91x` over BF16 baseline)** at `c1`, shifting crossover down to `~50` in flight on MT-Bench (`~28` on Spider).
 - **`VLLM_BATCH_INVARIANT=1`** eliminates 100% of speculative token splits: **`1,034 / 1,034`** token-for-token Spider SQL parity at `c8` (`1.56x` throughput) and `c128` (`1.03x` throughput; paired per-request latency at `c128` is `0.96x`, 95% CI `0.95` to `0.98`).
