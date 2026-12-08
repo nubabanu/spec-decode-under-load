@@ -1,0 +1,91 @@
+{
+  "not_the_a100_result": true,
+  "not_vllm": true,
+  "not_vllm_0_33": true,
+  "stack": "llama.cpp llama-cli, Vulkan backend, Windows",
+  "measured_on": "2026-12-08",
+  "llama_cpp": {
+    "version": "1.1.1-dev",
+    "build": 13072,
+    "commit": "ad10e73c0",
+    "version_line": "version: 1.1.1-dev (build 13072, commit ad10e73c0)",
+    "built_with": "Clang 22.1.8 for Windows x86_64",
+    "binary": "llama-cli.exe from llama-b13072-bin-win-vulkan-x64"
+  },
+  "device": {
+    "selected": "Vulkan0",
+    "selected_name": "AMD Radeon RX 6950 XT",
+    "not_used": "Vulkan1 AMD Radeon(TM) Graphics",
+    "list_devices": [
+      "Vulkan0: AMD Radeon RX 6950 XT (16368 MiB, 15569 MiB free)",
+      "Vulkan1: AMD Radeon(TM) Graphics (16171 MiB, 15362 MiB free)"
+    ],
+    "driver_version_win32": "32.0.21045.29003",
+    "flags": [
+      "--device Vulkan0",
+      "--spec-draft-device Vulkan0",
+      "--split-mode none",
+      "-ngl all",
+      "--spec-draft-ngl all",
+      "--fit off"
+    ],
+    "load_log_verbosity_5": [
+      "using device Vulkan0 (AMD Radeon RX 6950 XT) (unknown id) - 15569 MiB free",
+      "offloaded 37/37 layers to GPU",
+      "CPU_Mapped model buffer size = 333.84 MiB",
+      "Vulkan0 model buffer size = 4455.34 MiB",
+      "Vulkan0 KV buffer size = 288.00 MiB",
+      "using device Vulkan0 (AMD Radeon RX 6950 XT) (unknown id) - 10679 MiB free",
+      "offloaded 29/29 layers to GPU",
+      "CPU_Mapped model buffer size = 121.71 MiB",
+      "Vulkan0 model buffer size = 372.65 MiB",
+      "Vulkan0 KV buffer size = 224.00 MiB",
+      "n_max=3, n_min=0, p_min=0.000000"
+    ],
+    "cpu_mapped_note": "llama.cpp kept token_embd.weight on CPU (preferred buffer type Vulkan_Host was not used; target q4_K, draft q6_K, and 0 other tensors). Repeating layers, the output layer, and the KV cache were assigned to Vulkan0."
+  },
+  "models": {
+    "target": {
+      "repo": "Qwen/Qwen3-8B-GGUF",
+      "file": "Qwen3-8B-Q4_K_M.gguf",
+      "bytes": 5027783488
+    },
+    "draft": {
+      "repo": "unsloth/Qwen3-0.6B-GGUF",
+      "file": "Qwen3-0.6B-Q4_K_M.gguf",
+      "bytes": 396705472
+    }
+  },
+  "sampler": {
+    "temperature": 0,
+    "chain_ends_with": "greedy",
+    "ignore_eos": true,
+    "reasoning": "off",
+    "n_predict": 128,
+    "ctx_size": 2048,
+    "prompt": "The capital of France is"
+  },
+  "tokens_per_second_definition": "The number on llama-cli's 'eval time' line. The server computes it as (n_gen - 1) / t_gen_seconds, because it treats the first generated token as coming from the prompt batch. Both runs print n_gen = 128. This is not an A100 figure and not a vLLM figure.",
+  "runs": {
+    "qwen3_8b_alone": {
+      "tokens_per_second": 97.72,
+      "eval_time_line": "eval time =    1299.65 ms /   128 tokens (   10.23 ms per token,    97.72 tokens per second)",
+      "prompt_eval_time_line": "prompt eval time =      66.22 ms /    17 tokens (    3.90 ms per token,   256.73 tokens per second)",
+      "total_time_line": "total time =    1365.86 ms /   145 tokens",
+      "graphs_reused": 127,
+      "command": "D:\\gpu-runs\\llama\\llama-cli.exe -m D:\\gpu-runs\\models\\Qwen3-8B-Q4_K_M.gguf --device Vulkan0 --split-mode none -ngl all --fit off -c 2048 -n 128 --temp 0 --ignore-eos --single-turn --simple-io --no-display-prompt --color off --reasoning off -p \"The capital of France is\" -lv 3 --log-file D:\\gpu-runs\\logs\\qwen3-8b-alone-timed.log"
+    },
+    "qwen3_8b_draft_0_6b_k3": {
+      "tokens_per_second": 101.41,
+      "spec_type": "draft-simple",
+      "draft_length": 3,
+      "draft_length_flag": "--spec-draft-n-max 3",
+      "eval_time_line": "eval time =    1252.35 ms /   128 tokens (    9.86 ms per token,   101.41 tokens per second)",
+      "prompt_eval_time_line": "prompt eval time =      68.89 ms /    17 tokens (    4.05 ms per token,   246.77 tokens per second)",
+      "total_time_line": "total time =    1321.24 ms /   145 tokens",
+      "graphs_reused": 51,
+      "draft_acceptance_line": "draft acceptance = 0.48387 (   75 accepted /   155 generated), mean len =  2.44",
+      "command": "D:\\gpu-runs\\llama\\llama-cli.exe -m D:\\gpu-runs\\models\\Qwen3-8B-Q4_K_M.gguf --device Vulkan0 --split-mode none -ngl all --fit off -c 2048 -n 128 --temp 0 --ignore-eos --single-turn --simple-io --no-display-prompt --color off --reasoning off -p \"The capital of France is\" -lv 3 --log-file D:\\gpu-runs\\logs\\qwen3-8b-draft-timed.log --spec-type draft-simple --spec-draft-model D:\\gpu-runs\\models\\Qwen3-0.6B-Q4_K_M.gguf --spec-draft-device Vulkan0 --spec-draft-n-max 3 --spec-draft-ngl all"
+    }
+  }
+}
