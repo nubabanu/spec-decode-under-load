@@ -46,3 +46,18 @@ python results/rx6950xt/replay.py --url http://127.0.0.1:8080 --out replay.json
 ```
 
 The full timing record is [`measurement.json`](measurement.json).
+
+## Vulkan build b13072, Qwen3
+
+A second measurement on this card used llama.cpp `llama-cli` 1.1.1-dev (build 13072, commit `ad10e73c0`), the Windows Vulkan binary. `llama-cli --list-devices` printed `Vulkan0` as the AMD Radeon RX 6950 XT and `Vulkan1` as the integrated AMD Radeon Graphics. Both the target and the draft were started with `--device Vulkan0` and `--spec-draft-device Vulkan0`.
+
+At verbosity 5 the loader reported `using device Vulkan0 (AMD Radeon RX 6950 XT)`, `offloaded 37/37 layers to GPU` for Qwen3-8B Q4_K_M, and `offloaded 29/29 layers to GPU` for Qwen3-0.6B Q4_K_M. `token_embd.weight` stayed in a CPU-mapped buffer. The timed runs below used the same device flags at verbosity 3.
+
+Prompt: `The capital of France is`. Temperature 0 (the sampler chain ends in greedy), `--ignore-eos`, 128 new tokens, context 2048. The draft run is `--spec-type draft-simple --spec-draft-n-max 3`.
+
+| Run | Generation tokens/s |
+|---|---|
+| Qwen3-8B Q4_K_M alone | 97.72 |
+| Qwen3-8B with Qwen3-0.6B draft, length 3 | 101.41 |
+
+Those are the `eval time` tokens/s figures llama-cli printed (`(n_gen - 1) / t_gen`). Draft acceptance on that call was `75/155` (mean length `2.44`). The record is `qwen3-vulkan-b13072.json`. Generated text is not stored. This is not the A100 vLLM 0.33.0 result.
