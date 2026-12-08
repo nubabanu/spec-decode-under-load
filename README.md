@@ -193,7 +193,7 @@ bash run/collect.sh <user> <ip>   # copies the results home
 
 ## A different machine, not the A100 result
 
-[`results/rx6950xt/`](results/rx6950xt/README.md) is a separate llama.cpp measurement on an AMD Radeon RX 6950 XT (SmolLM2-360M target, SmolLM2-135M draft, draft length 4). It is not a vLLM 0.33.0 run and it is not the A100 result in `results/a100/`.
+[`results/rx6950xt/`](results/rx6950xt/README.md) is a separate llama.cpp measurement on an AMD Radeon RX 6950 XT (SmolLM2-360M target, SmolLM2-135M draft, draft length 4): `284.79` timed decode tokens/s across `4` forced `64`-token completions (`252` timed decode tokens in `884.876` ms under llama.cpp's `predicted_n - 1` decode timing convention, with [`results/rx6950xt/replay.py`](results/rx6950xt/replay.py) to replay the same `/completion` request parameters). It is not a vLLM 0.33.0 run and it is not the A100 result in `results/a100/`.
 
 ## Sources and licences
 

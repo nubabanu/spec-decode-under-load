@@ -56,10 +56,24 @@
     "why_ignore_eos": "A raw completion prompt on this instruct model returned stop_type eos with an empty completion and predicted_per_second 0. The timed loop forces 64 generated tokens per prompt."
   },
   "measured_on": "2026-12-08",
-  "output_tokens": 256,
+  "requested_output_tokens_per_prompt": 64,
+  "generated_output_tokens_total": 256,
+  "timed_decode_tokens_per_prompt": 63,
+  "timed_decode_tokens_total": 252,
   "predicted_ms_total": 884.876,
-  "output_tokens_per_second": 289.30607226323235,
-  "output_tokens_per_second_definition": "sum of timings.predicted_n divided by sum of timings.predicted_ms, in seconds. This is llama.cpp's decode timing for the 64 forced output tokens on each prompt. It is not an A100 figure and not a vLLM figure.",
+  "timed_decode_tokens_per_second": 284.78566488411934,
+  "timed_decode_tokens_per_second_definition": "sum(timings.predicted_n - 1) divided by sum(timings.predicted_ms) / 1000. In llama.cpp, timings.predicted_n counts all generated tokens (64 per prompt, 256 total), while timings.predicted_ms and timings.predicted_per_second time the predicted_n - 1 post-first-token decode steps (63 per prompt, 252 total) because the first generated token is timed with prompt evaluation. Using 252 timed decode tokens keeps the aggregate rate on the same token population as each per-prompt predicted_per_second. This is not an A100 figure and not a vLLM figure.",
+  "prompt_record": {
+    "original_prompts_saved": false,
+    "note": "The original four prompt strings from this run were not saved alongside the timings. Use results/rx6950xt/replay.py to run the same /completion request parameters against a supplied prompt list or its labeled replay examples.",
+    "endpoint": "/completion",
+    "request_parameters": {
+      "n_predict": 64,
+      "temperature": 0,
+      "ignore_eos": true
+    },
+    "replay_script": "results/rx6950xt/replay.py"
+  },
   "prompts": [
     {
       "index": 0,
