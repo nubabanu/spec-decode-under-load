@@ -191,6 +191,10 @@ bash run/collect.sh <user> <ip>   # copies the results home
 | `run/` | The scripts for the GPU machine and for the PC. |
 | `tests/` | Unit tests and the end-to-end test against the mock engine. |
 
+## A different machine, not the A100 result
+
+[`results/rx6950xt/`](results/rx6950xt/README.md) is a separate llama.cpp measurement on an AMD Radeon RX 6950 XT (SmolLM2-360M target, SmolLM2-135M draft, draft length 4). It is not a vLLM 0.33.0 run and it is not the A100 result in `results/a100/`.
+
 ## Sources and licences
 
 - Code in this repository: MIT, see `LICENSE`.
