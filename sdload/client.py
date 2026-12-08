@@ -164,7 +164,7 @@ async def stream_completion(host: str, port: int, payload: dict[str, Any], timeo
 
     try:
         await asyncio.wait_for(run(), timeout)
-    except Exception as error:  # the run goes on; the failed request is recorded
+    except Exception as error:  # noqa: BLE001  the run goes on; the failed request is recorded
         record["error"] = f"{type(error).__name__}: {error}"
     record["latency"] = time.perf_counter() - start
     if record["completion_tokens"] is None and record["token_ids"] is not None:

@@ -46,6 +46,8 @@ jobs:
         run: mypy
       - name: Dead code (vulture)
         run: vulture
+      - name: Duplicated blocks
+        run: pip install pylint==3.3.7 && pylint --disable=all --enable=duplicate-code --fail-on=R0801 --min-similarity-lines=8 sdload --ignore=tests
       - name: Module boundaries (import-linter)
         env:
           PYTHONPATH: .

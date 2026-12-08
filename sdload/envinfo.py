@@ -38,7 +38,7 @@ def package_versions() -> dict[str, str | None]:
         import torch  # noqa: PLC0415
 
         versions["torch_cuda"] = torch.version.cuda
-    except Exception:  # torch is missing on machines without the GPU stack
+    except Exception:  # noqa: BLE001  torch is missing on machines without the GPU stack
         versions["torch_cuda"] = None
     return versions
 
@@ -88,7 +88,7 @@ def template_check() -> dict[str, Any]:
         from transformers import AutoTokenizer  # noqa: PLC0415
 
         tokenizer = AutoTokenizer.from_pretrained(settings.TARGET["id"], revision=settings.TARGET["revision"])
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001  a missing or unreadable tokenizer is reported, not fatal
         return {"checked": False, "error": str(error)}
     samples = [
         spider_messages("CREATE TABLE t (a INT)", "How many rows?"),

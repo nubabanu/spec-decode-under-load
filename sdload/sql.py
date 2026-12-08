@@ -49,8 +49,14 @@ def extract_sql(answer: str) -> str:
 def open_read_only(db_path: str | Path) -> sqlite3.Connection:
     """Open a SQLite file so that no query can change it."""
     connection = sqlite3.connect(Path(db_path).resolve().as_uri() + "?mode=ro", uri=True)
-    # Some Spider databases contain text that is not valid UTF-8.
-    connection.text_factory = lambda data: data.decode("utf-8", errors="replace")
+
+    # Some Spider databases contain text that is not valid UTF-8. SQLite calls text_factory itself.
+    def factory(data: bytes) -> str:
+        return data.decode("utf-8", errors="replace")
+
+    connection.text_factory = factory
+    if connection.text_factory is not factory:
+        raise RuntimeError("sqlite did not keep text_factory")
     return connection
 
 
