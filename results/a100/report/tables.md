@@ -6,7 +6,7 @@
 | bf16-none | mtbench | 8 | 7.5 | 554 | 1.00 | – | 42 ms | 57 ms | 4.40 s | 6.89 s | 13 ms | 0 |
 | bf16-none | mtbench | 32 | 28.4 | 1,891 | 1.00 | – | 50 ms | 190 ms | 5.20 s | 7.77 s | 15 ms | 0 |
 | bf16-none | mtbench | 128 | 106.5 | 4,722 | 1.00 | – | 95 ms | 728 ms | 7.78 s | 12.07 s | 22 ms | 0 |
-| bf16-none-repeat | mtbench | 8 | 7.5 | 554 | 1.00 | 1.00 (1.00 to 1.00) | 42 ms | 57 ms | 4.40 s | 6.89 s | 13 ms | 0 |
+| bf16-none-repeat | mtbench | 8 | 7.5 | 554 | 1.00 | 1.0001 (1.0001 to 1.0002) | 42 ms | 57 ms | 4.40 s | 6.89 s | 13 ms | 0 |
 | bf16-ngram-k3 | mtbench | 1 | 1.0 | 91 | 1.19 | 1.16 (1.14 to 1.20) | 31 ms | 36 ms | 3.42 s | 6.05 s | 11 ms | 0 |
 | bf16-ngram-k3 | mtbench | 8 | 7.4 | 602 | 1.09 | 1.08 (1.05 to 1.11) | 45 ms | 56 ms | 3.83 s | 6.64 s | 12 ms | 0 |
 | bf16-ngram-k3 | mtbench | 32 | 28.5 | 1,782 | 0.94 | 0.93 (0.91 to 0.94) | 60 ms | 194 ms | 5.00 s | 8.80 s | 16 ms | 0 |
@@ -43,8 +43,8 @@
 | bf16-none | spider | 8 | 8.0 | 406 | 1.00 | – | 65 ms | 147 ms | 0.49 s | 1.20 s | 17 ms | 0 |
 | bf16-none | spider | 32 | 31.5 | 772 | 1.00 | – | 123 ms | 402 ms | 1.01 s | 2.77 s | 33 ms | 0 |
 | bf16-none | spider | 128 | 122.7 | 911 | 1.00 | – | 380 ms | 1,654 ms | 3.33 s | 8.76 s | 113 ms | 0 |
-| bf16-none-repeat | spider | 1 | 1.0 | 70 | 1.00 | 1.00 (1.00 to 1.00) | 42 ms | 82 ms | 0.35 s | 0.86 s | 13 ms | 0 |
-| bf16-none-repeat | spider | 128 | 122.8 | 914 | 1.00 | 1.00 (1.00 to 1.00) | 380 ms | 1,645 ms | 3.31 s | 8.73 s | 113 ms | 0 |
+| bf16-none-repeat | spider | 1 | 1.0 | 70 | 1.00 | 1.001 (1.001 to 1.002) | 42 ms | 82 ms | 0.35 s | 0.86 s | 13 ms | 0 |
+| bf16-none-repeat | spider | 128 | 122.8 | 914 | 1.00 | 1.002 (1.002 to 1.003) | 380 ms | 1,645 ms | 3.31 s | 8.73 s | 113 ms | 0 |
 | bf16-ngram-k3 | spider | 1 | 1.0 | 76 | 1.09 | 1.05 (1.04 to 1.06) | 42 ms | 83 ms | 0.32 s | 0.77 s | 12 ms | 0 |
 | bf16-ngram-k3 | spider | 8 | 8.0 | 408 | 1.01 | 0.99 (0.98 to 0.99) | 67 ms | 158 ms | 0.49 s | 1.16 s | 17 ms | 0 |
 | bf16-ngram-k3 | spider | 32 | 31.7 | 705 | 0.91 | 0.89 (0.88 to 0.89) | 144 ms | 415 ms | 1.12 s | 3.00 s | 37 ms | 0 |
@@ -55,7 +55,7 @@
 | bf16-draft_model-k3 | spider | 128 | 120.6 | 852 | 0.93 | 0.92 (0.91 to 0.94) | 1,045 ms | 2,794 ms | 3.88 s | 8.39 s | 92 ms | 0 |
 | bf16-eagle3-k1 | spider | 1 | 1.0 | 100 | 1.43 | 1.41 (1.40 to 1.42) | 43 ms | 83 ms | 0.25 s | 0.60 s | 9 ms | 0 |
 | bf16-eagle3-k1 | spider | 32 | 31.6 | 818 | 1.06 | 1.05 (1.05 to 1.06) | 166 ms | 439 ms | 0.96 s | 2.50 s | 29 ms | 0 |
-| bf16-eagle3-k1 | spider | 128 | 124.2 | 926 | 1.02 | 1.00 (0.99 to 1.00) | 558 ms | 1,703 ms | 3.43 s | 8.59 s | 107 ms | 0 |
+| bf16-eagle3-k1 | spider | 128 | 124.2 | 926 | 1.02 | 0.9959 (0.9915 to 0.9997) | 558 ms | 1,703 ms | 3.43 s | 8.59 s | 107 ms | 0 |
 | bf16-eagle3-k3 | spider | 1 | 1.0 | 115 | 1.65 | 1.61 (1.59 to 1.63) | 44 ms | 85 ms | 0.22 s | 0.49 s | 7 ms | 0 |
 | bf16-eagle3-k3 | spider | 8 | 8.0 | 532 | 1.31 | 1.29 (1.28 to 1.31) | 82 ms | 197 ms | 0.38 s | 0.87 s | 12 ms | 0 |
 | bf16-eagle3-k3 | spider | 32 | 31.6 | 811 | 1.05 | 1.03 (1.01 to 1.04) | 203 ms | 576 ms | 1.00 s | 2.39 s | 30 ms | 0 |
@@ -87,7 +87,7 @@
 
 ## Where speculation stops paying
 
-Each row is one cell (model, precision, drafter, draft length, workload). Measured loads are 1, 8, 32 and 128. A crossover between those loads is interpolated on a log scale for that cell only. The table does not report one crossover for the whole matrix.
+Each row is one cell (model, precision, drafter, draft length, workload), based on output-token throughput speedup (not paired per-request latency). Measured loads across the matrix are 1, 8, 32 and 128, though not every cell was measured at all of them (each row lists the loads measured for that cell). A crossover between a cell's measured loads is interpolated on a log scale for that cell only; cells with only two measured loads and no interior points are marked as two-endpoint log interpolations. The table does not report one crossover for the whole matrix. At the highest measured load, paired per-request latency is already below 1.0 (95 % CI entirely below 1.0) while output-token throughput stays above 1.0 for: bf16-eagle3-k1 on spider at load 128: 0.9959 (0.9915 to 0.9997); bf16-eagle3-k3-batchinv on spider at load 128: 0.96 (0.95 to 0.98).
 
 | Setup | Workload | Speedup at each load | Crossover for this cell |
 |---|---|---|---|
@@ -98,7 +98,7 @@ Each row is one cell (model, precision, drafter, draft length, workload). Measur
 | bf16-eagle3-k3 | mtbench | 1: 2.03, 8: 1.86, 32: 1.59, 128: 0.94 | Qwen3-8B BF16, EAGLE-3, 3 draft tokens, MT-Bench: about 112 in flight |
 | bf16-eagle3-k3 | spider | 1: 1.65, 8: 1.31, 32: 1.05, 128: 1.00 | Qwen3-8B BF16, EAGLE-3, 3 draft tokens, Spider: about 127 in flight |
 | bf16-eagle3-k3-batchinv | spider | 8: 1.56, 128: 1.03 | Qwen3-8B BF16, EAGLE-3, 3 draft tokens, batch-invariant, Spider: still ahead at 128 |
-| bf16-eagle3-k5 | mtbench | 1: 1.99, 128: 0.75 | Qwen3-8B BF16, EAGLE-3, 5 draft tokens, MT-Bench: about 48 in flight |
+| bf16-eagle3-k5 | mtbench | 1: 1.99, 128: 0.75 | Qwen3-8B BF16, EAGLE-3, 5 draft tokens, MT-Bench: about 48 in flight (two-endpoint log interpolation between 1 and 128) |
 | bf16-eagle3-k5 | spider | 1: 1.59, 32: 1.00, 128: 0.95 | Qwen3-8B BF16, EAGLE-3, 5 draft tokens, Spider: about 32 in flight |
 | bf16-ngram-k3 | mtbench | 1: 1.19, 8: 1.09, 32: 0.94, 128: 0.55 | Qwen3-8B BF16, n-gram, 3 draft tokens, MT-Bench: about 18 in flight |
 | bf16-ngram-k3 | spider | 1: 1.09, 8: 1.01, 32: 0.91, 128: 0.87 | Qwen3-8B BF16, n-gram, 3 draft tokens, Spider: about 9 in flight |

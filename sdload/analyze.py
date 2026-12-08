@@ -160,12 +160,18 @@ def cell_name(row: dict[str, Any]) -> str:
     return ", ".join(parts)
 
 
+def _is_two_endpoint_crossover(loads: Sequence[int], point: float | None) -> bool:
+    return point is not None and len(loads) == 2 and loads[0] < point < loads[-1]
+
+
 def crossover_label(cell: str, loads: Sequence[int], speedups: Sequence[float], point: float | None) -> str:
     """Name the cell in the same phrase as its crossover, so 112 cannot be read as global."""
     if speedups and all(speed <= 1 for speed in speedups):
         outcome = "never ahead"
     elif point is None:
         outcome = f"still ahead at {loads[-1]}"
+    elif _is_two_endpoint_crossover(loads, point):
+        outcome = f"about {point:.0f} in flight (two-endpoint log interpolation between {loads[0]} and {loads[-1]})"
     else:
         outcome = f"about {point:.0f} in flight"
     return f"{cell}: {outcome}"
@@ -205,6 +211,7 @@ def build_crossovers(rows: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
                 "loads": loads,
                 "speedups": speedups,
                 "stops_paying_at": point,
+                "two_endpoint_interpolation": _is_two_endpoint_crossover(loads, point),
                 "label": crossover_label(cell, loads, speedups, point),
                 "verdict": (
                     "pays at every measured load"
@@ -398,11 +405,49 @@ def ms(value: float | None) -> str:
     return fmt(value * 1000 if value is not None else None, 0, " ms")
 
 
-def _format_loads(loads: Sequence[int]) -> str:
+def format_paired_speedup(paired: dict[str, Any] | None) -> str:
+    """Format median and 95% CI, adding decimals if 2-decimal rounding hits 1.00 on one side of 1."""
+    if not paired:
+        return "–"
+    med = float(paired["median"])
+    low = float(paired["low"])
+    high = float(paired["high"])
+    digits = 2
+    if high < 1.0:
+        while digits < 15 and float(f"{high:.{digits}f}") >= 1.0:
+            digits += 1
+    elif low > 1.0:
+        while digits < 15 and float(f"{low:.{digits}f}") <= 1.0:
+            digits += 1
+    return f"{med:.{digits}f} ({low:.{digits}f} to {high:.{digits}f})"
+
+
+def _format_loads(loads: Sequence[int], *, all_cells_same: bool = True) -> str:
     if len(loads) == 1:
         return f"Measured load is {loads[0]}."
     head = ", ".join(str(load) for load in loads[:-1])
-    return f"Measured loads are {head} and {loads[-1]}."
+    if all_cells_same:
+        return f"Measured loads are {head} and {loads[-1]}."
+    return (
+        f"Measured loads across the matrix are {head} and {loads[-1]}, "
+        "though not every cell was measured at all of them (each row lists the loads measured for that cell)."
+    )
+
+
+def _throughput_ahead_latency_behind(summary: dict[str, Any]) -> list[tuple[str, str, int, str]]:
+    """Cells still ahead in output-token throughput at their highest load while paired latency CI is below 1.0."""
+    by_key = {(r["config"], r["workload"], r["concurrency"]): r for r in summary["rows"].values()}
+    divergent: list[tuple[str, str, int, str]] = []
+    for c in summary["crossovers"]:
+        speedups = c.get("speedups") or []
+        if c.get("stops_paying_at") is not None or not c["loads"] or not speedups or float(speedups[-1]) <= 1.0:
+            continue
+        top_load = c["loads"][-1]
+        row = by_key.get((c["config"], c["workload"], top_load))
+        paired = row.get("paired_latency_speedup") if row else None
+        if paired and float(paired["high"]) < 1.0:
+            divergent.append((c["config"], c["workload"], top_load, format_paired_speedup(paired)))
+    return divergent
 
 
 def write_tables(summary: dict[str, Any], out: Path) -> None:
@@ -434,8 +479,7 @@ def write_tables(summary: dict[str, Any], out: Path) -> None:
         "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in rows:
-        paired = r.get("paired_latency_speedup")
-        paired_text = f"{paired['median']:.2f} ({paired['low']:.2f} to {paired['high']:.2f})" if paired else "–"
+        paired_text = format_paired_speedup(r.get("paired_latency_speedup"))
         lines.append(
             f"| {r['config']} | {r['workload']} | {r['concurrency']} | {fmt(r['mean_in_flight'], 1)} "
             f"| {fmt(r['tokens_per_second'])} | {fmt(r['speedup'], 2)} | {paired_text} | {ms(r['ttft_p50'])} "
@@ -446,15 +490,29 @@ def write_tables(summary: dict[str, Any], out: Path) -> None:
     crossover_loads = sorted({load for c in summary["crossovers"] for load in c["loads"]})
     if not crossover_loads:
         crossover_loads = sorted({r["concurrency"] for r in rows})
-    loads_sentence = f"{_format_loads(crossover_loads)} " if crossover_loads else ""
+    cell_load_sets = {tuple(c["loads"]) for c in summary["crossovers"]}
+    loads_sentence = (
+        f"{_format_loads(crossover_loads, all_cells_same=len(cell_load_sets) <= 1)} " if crossover_loads else ""
+    )
+    divergent = _throughput_ahead_latency_behind(summary)
+    divergent_note = ""
+    if divergent:
+        items = "; ".join(f"{cfg} on {wl} at load {ld}: {ci}" for cfg, wl, ld, ci in divergent)
+        divergent_note = (
+            " At the highest measured load, paired per-request latency is already below 1.0 "
+            f"(95 % CI entirely below 1.0) while output-token throughput stays above 1.0 for: {items}."
+        )
     lines += [
         "",
         "## Where speculation stops paying",
         "",
-        "Each row is one cell (model, precision, drafter, draft length, workload). "
+        "Each row is one cell (model, precision, drafter, draft length, workload), "
+        "based on output-token throughput speedup (not paired per-request latency). "
         f"{loads_sentence}"
-        "A crossover between those loads is interpolated on a log scale for that cell only. "
-        "The table does not report one crossover for the whole matrix.",
+        "A crossover between a cell's measured loads is interpolated on a log scale for that cell only; "
+        "cells with only two measured loads and no interior points are marked as two-endpoint log interpolations. "
+        "The table does not report one crossover for the whole matrix."
+        f"{divergent_note}",
         "",
         "| Setup | Workload | Speedup at each load | Crossover for this cell |",
         "|---|---|---|---|",
@@ -565,7 +623,7 @@ def write_tables(summary: dict[str, Any], out: Path) -> None:
             f"Benchmark time from first to last step: {s['benchmark_minutes']:.0f} minutes"
             + (f", {s['benchmark_cost']:.2f} {currency} at the price above." if "benchmark_cost" in s else "."),
         ]
-    (out / "tables.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out / "tables.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def write_csv(summary: dict[str, Any], out: Path) -> None:
@@ -697,7 +755,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     summary = analyse(args.results, args.price_per_hour, args.currency)
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "summary.json").write_text(json.dumps(summary, indent=1, default=str), encoding="utf-8")
+    (args.out / "summary.json").write_text(
+        json.dumps(summary, indent=1, default=str) + "\n", encoding="utf-8", newline="\n"
+    )
     write_tables(summary, args.out)
     write_csv(summary, args.out)
     charts = write_plots(summary, args.out)
