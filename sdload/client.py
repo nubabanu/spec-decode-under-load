@@ -231,7 +231,15 @@ async def run_load(
             if progress is not None:
                 progress(done, len(requests))
 
-    await asyncio.gather(*(worker() for _ in range(min(concurrency, len(requests)))))
+    tasks = [asyncio.create_task(worker()) for _ in range(min(concurrency, len(requests)))]
+    try:
+        await asyncio.gather(*tasks)
+    except BaseException:
+        for task in tasks:
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        raise
     wall = time.perf_counter() - run_start
     return [r for r in results if r is not None], wall
 

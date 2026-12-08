@@ -141,3 +141,38 @@ def test_a_programming_error_is_raised(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(client, "_open", bug)
     with pytest.raises(RuntimeError, match="bug"):
         asyncio.run(client.stream_completion("127.0.0.1", 9, {"prompt": "x"}, timeout=1))
+
+
+def test_run_load_cancels_remaining_workers_on_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    started = 0
+    cancelled = False
+    second_started = asyncio.Event()
+
+    async def fake_stream_completion(
+        _host: str, _port: int, _payload: dict[str, Any], _timeout: float
+    ) -> dict[str, Any]:
+        nonlocal started, cancelled
+        started += 1
+        call = started
+        if call == 1:
+            await second_started.wait()
+            raise RuntimeError("boom")
+        second_started.set()
+        try:
+            await asyncio.Event().wait()
+        except asyncio.CancelledError:
+            cancelled = True
+            raise
+        raise AssertionError("unreachable")
+
+    monkeypatch.setattr(client, "stream_completion", fake_stream_completion)
+    requests = [{"id": i, "item_id": i, "prompt": f"p{i}", "max_tokens": 8} for i in range(4)]
+
+    async def run_and_check() -> None:
+        with pytest.raises(RuntimeError, match="boom"):
+            await client.run_load("127.0.0.1", 9, requests, 2, "target", None, 0, 0.0)
+        await asyncio.sleep(0)
+
+    asyncio.run(run_and_check())
+    assert cancelled
+    assert started == 2
