@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +16,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 RX6950XT_DIR = ROOT / "results" / "rx6950xt"
 MEASUREMENT_PATH = RX6950XT_DIR / "measurement.json"
+VULKAN_QWEN3_PATH = RX6950XT_DIR / "qwen3-vulkan-b13072.json"
 REPLAY_PATH = RX6950XT_DIR / "replay.py"
 
 
@@ -92,3 +94,22 @@ def test_rx6950xt_replay_payload_and_aggregation(tmp_path: Path) -> None:
     assert summary["timed_decode_tokens_total"] == 252
     assert summary["predicted_ms_total"] == pytest.approx(data["predicted_ms_total"], rel=1e-12)
     assert summary["timed_decode_tokens_per_second"] == pytest.approx(data["timed_decode_tokens_per_second"], rel=1e-12)
+
+
+def test_rx6950xt_qwen3_vulkan_record_matches_eval_time_lines() -> None:
+    data = json.loads(VULKAN_QWEN3_PATH.read_text(encoding="utf-8"))
+    assert data["not_the_a100_result"] is True
+    assert data["not_vllm"] is True
+    assert data["device"]["selected"] == "Vulkan0"
+    assert data["device"]["selected_name"] == "AMD Radeon RX 6950 XT"
+
+    eval_pattern = re.compile(r"eval time\s*=\s*([0-9.]+)\s*ms\s*/\s*(\d+)\s*tokens.*,\s*([0-9.]+)\s*tokens per second")
+    for name, run in data["runs"].items():
+        match = eval_pattern.search(run["eval_time_line"])
+        assert match is not None, name
+        eval_ms = float(match.group(1))
+        n_gen = int(match.group(2))
+        printed_rate = float(match.group(3))
+        assert n_gen == data["sampler"]["n_predict"] == 128
+        assert run["tokens_per_second"] == printed_rate
+        assert round((n_gen - 1) / (eval_ms / 1000.0), 2) == printed_rate

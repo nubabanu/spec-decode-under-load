@@ -1,15 +1,27 @@
-# llama.cpp Vulkan b13072 on Vulkan0 (AMD Radeon RX 6950 XT).
+# llama.cpp Vulkan b13072 on an AMD Radeon RX 6950 XT (Vulkan0 on the recorded host).
 # Prints llama-cli's eval-time tokens/s. Does not download models.
 
-$cli = "D:\gpu-runs\llama\llama-cli.exe"
-$target = "D:\gpu-runs\models\Qwen3-8B-Q4_K_M.gguf"
-$draft = "D:\gpu-runs\models\Qwen3-0.6B-Q4_K_M.gguf"
-$prompt = "The capital of France is"
-New-Item -ItemType Directory -Force -Path "D:\gpu-runs\logs" | Out-Null
+param(
+    [string]$Cli = "D:\gpu-runs\llama\llama-cli.exe",
+    [string]$Target = "D:\gpu-runs\models\Qwen3-8B-Q4_K_M.gguf",
+    [string]$Draft = "D:\gpu-runs\models\Qwen3-0.6B-Q4_K_M.gguf",
+    [string]$LogDir = "D:\gpu-runs\logs",
+    [string]$Device = "Vulkan0",
+    [string]$Prompt = "The capital of France is"
+)
+
+foreach ($path in @($Cli, $Target, $Draft)) {
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+        Write-Error "Required file not found: $path"
+        exit 1
+    }
+}
+
+New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 
 $common = @(
-    "-m", $target,
-    "--device", "Vulkan0",
+    "-m", $Target,
+    "--device", $Device,
     "--split-mode", "none",
     "-ngl", "all",
     "--fit", "off",
@@ -22,17 +34,17 @@ $common = @(
     "--no-display-prompt",
     "--color", "off",
     "--reasoning", "off",
-    "-p", $prompt,
+    "-p", $Prompt,
     "-lv", "3"
 )
 
-& $cli @common --log-file "D:\gpu-runs\logs\qwen3-8b-alone-timed.log"
+& $Cli @common --log-file (Join-Path $LogDir "qwen3-8b-alone-timed.log")
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-& $cli @common --log-file "D:\gpu-runs\logs\qwen3-8b-draft-timed.log" `
+& $Cli @common --log-file (Join-Path $LogDir "qwen3-8b-draft-timed.log") `
     --spec-type draft-simple `
-    --spec-draft-model $draft `
-    --spec-draft-device Vulkan0 `
+    --spec-draft-model $Draft `
+    --spec-draft-device $Device `
     --spec-draft-n-max 3 `
     --spec-draft-ngl all
 exit $LASTEXITCODE
