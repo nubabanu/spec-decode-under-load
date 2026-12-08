@@ -36,6 +36,7 @@ from sdload.stats import (
 METHOD_NAMES = {"none": "no speculation", "ngram": "n-gram", "draft_model": "Qwen3-0.6B draft", "eagle3": "EAGLE-3"}
 FAMILY_MODELS = {"qwen3": "Qwen3-8B", "llama": "Llama-3.1-8B"}
 WORKLOAD_NAMES = {"mtbench": "MT-Bench", "spider": "Spider"}
+HEAD_NAMES = {"lk": "LK head", "orig": "original head"}
 
 
 def load_runs(results: Path) -> dict[str, dict[str, Any]]:
@@ -147,6 +148,9 @@ def cell_name(row: dict[str, Any]) -> str:
     model = FAMILY_MODELS.get(row["family"], str(row["family"]))
     precision = str(row["precision"]).upper()
     method = METHOD_NAMES.get(row["method"], str(row["method"]))
+    head = next((HEAD_NAMES[token] for token in str(row.get("config", "")).split("-") if token in HEAD_NAMES), None)
+    if head is not None:
+        method = f"{method} ({head})"
     drafts = "1 draft token" if row["k"] == 1 else f"{row['k']} draft tokens"
     workload = WORKLOAD_NAMES.get(row["workload"], str(row["workload"]))
     parts = [f"{model} {precision}", method, drafts]
@@ -394,6 +398,13 @@ def ms(value: float | None) -> str:
     return fmt(value * 1000 if value is not None else None, 0, " ms")
 
 
+def _format_loads(loads: Sequence[int]) -> str:
+    if len(loads) == 1:
+        return f"Measured load is {loads[0]}."
+    head = ", ".join(str(load) for load in loads[:-1])
+    return f"Measured loads are {head} and {loads[-1]}."
+
+
 def write_tables(summary: dict[str, Any], out: Path) -> None:
     rows = list(summary["rows"].values())
     currency = summary["currency"]
@@ -432,12 +443,16 @@ def write_tables(summary: dict[str, Any], out: Path) -> None:
             f"| {ms(r['tpot_p50'])} | {r['failed']} |"
         )
 
+    crossover_loads = sorted({load for c in summary["crossovers"] for load in c["loads"]})
+    if not crossover_loads:
+        crossover_loads = sorted({r["concurrency"] for r in rows})
+    loads_sentence = f"{_format_loads(crossover_loads)} " if crossover_loads else ""
     lines += [
         "",
         "## Where speculation stops paying",
         "",
         "Each row is one cell (model, precision, drafter, draft length, workload). "
-        "Measured loads are 1, 8, 32 and 128. "
+        f"{loads_sentence}"
         "A crossover between those loads is interpolated on a log scale for that cell only. "
         "The table does not report one crossover for the whole matrix.",
         "",
