@@ -39,6 +39,12 @@ def test_wilson_and_sign_test_as_in_sql_under_compression() -> None:
     assert sign_test(0, 0) == 1.0
 
 
+def test_sign_test_known_pair() -> None:
+    """Two lost and five gained. The exact two-sided p-value of that pair is 0.453125."""
+    assert sign_test(2, 5) == 0.453125
+    assert sign_test(5, 2) == 0.453125
+
+
 def test_crossover_interpolates_on_log2() -> None:
     # 1.5 at 8 and 0.5 at 32: halfway on log2 between 8 and 32 is 16.
     assert crossover([1, 8, 32, 128], [2.0, 1.5, 0.5, 0.4]) == pytest.approx(16.0)

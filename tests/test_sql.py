@@ -64,6 +64,18 @@ def test_check_answer(db_path: Path) -> None:
     assert has_order_by("select a from t order  by a")
 
 
+def test_order_is_required_only_when_the_gold_sql_has_order_by(db_path: Path) -> None:
+    """The copied execution rule: row order matters only if the gold query orders."""
+    plain = "SELECT name, age FROM singer"
+    ordered = "SELECT name, age FROM singer ORDER BY age, name"
+    reversed_rows = "SELECT name, age FROM singer ORDER BY age DESC, name DESC"
+    assert run_query(db_path, plain) != run_query(db_path, reversed_rows)
+    assert run_query(db_path, ordered) != run_query(db_path, reversed_rows)
+    assert check_answer(db_path, reversed_rows, plain) == (True, "")
+    assert check_answer(db_path, reversed_rows, ordered) == (False, "")
+    assert check_answer(db_path, ordered, ordered) == (True, "")
+
+
 def test_read_schema(db_path: Path) -> None:
     schema = read_schema(db_path)
     assert schema.startswith("CREATE TABLE singer") and "CREATE TABLE concert" in schema
